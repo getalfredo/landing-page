@@ -181,7 +181,7 @@
 /* ---------- Sections ---------- */
 .lp-section {
 	max-width: 1020px;
-	margin: 0 auto;
+	margin: 8em auto;
 	padding: 136px 24px 0;
 	text-align: center;
 }

@@ -20,16 +20,18 @@ export function Hero() {
 				and analytics already configured and running. Every project you add is
 				watched from one place.
 			</p>
-			<HeroDemo />
+			<div className="lp-hero-cta" id="waitlist">
+				<WaitlistForm source="hero" />
+			</div>
+			<div className="mt-16 lg:mt-32">
+				<HeroDemo />
+			</div>
 			{/* #68: the sprawl contrast as an inert caption scoring the demo,
 			    page-level typography outside the bezel */}
 			<p className="lp-etch lp-hero-tabs">
 				<s>COUNTLESS TABS</s> <span aria-hidden="true">→</span>{" "}
 				<span className="lp-accent">ONE HQ</span>
 			</p>
-			<div className="lp-hero-cta" id="waitlist">
-				<WaitlistForm source="hero" />
-			</div>
 		</section>
 	);
 }
