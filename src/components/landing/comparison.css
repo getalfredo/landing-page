@@ -22,26 +22,6 @@
 	text-shadow: 0 0 8px var(--green-glow);
 }
 
-/* ---------- section-level "not for you" (#63 §5.4) ---------- */
-.cmp-notfor {
-	margin: 44px auto 0;
-	max-width: 720px;
-	padding: 22px 24px;
-	text-align: left;
-	background: var(--surface);
-	border: 1px solid var(--seam);
-	border-radius: 12px;
-	font-size: 15.5px;
-	line-height: 1.65;
-	color: var(--paper-soft);
-}
-.cmp-notfor-label {
-	display: block;
-	margin-bottom: 8px;
-	color: var(--paper);
-	letter-spacing: 0.24em;
-}
-
 /* ==================== the comparison table ==================== */
 .cmp-tbl {
 	margin: 44px auto 0;

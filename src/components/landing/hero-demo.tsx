@@ -1002,7 +1002,10 @@ function Spotlight({ w }: { w: World }) {
 		return (
 			<div className="hd-spot hd-spot-idle hd-spot-mid" key="retired">
 				<div className="hd-spot-head">
-					<span className="hd-etch">FLEET</span>
+					{/* #84: `FLEET` was retired by CONTEXT.md, demo etches included.
+					    Plain English replaces it rather than leaving the head with one
+					    child, which space-between would push to the left. */}
+					<span className="hd-etch">PROJECTS</span>
 					<span className="hd-tag-dim">RETIRED</span>
 				</div>
 				<span className="hd-spot-big">{nm} archived</span>

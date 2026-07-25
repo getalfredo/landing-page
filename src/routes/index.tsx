@@ -1,15 +1,17 @@
-// The production Alfredo landing page on the issue-27 narrative-v2 spine:
-// hero → Day one → showcase → Every day after → founder note → crescendo →
-// FAQ → final CTA. Copy verbatim from issue-14 with the issue-17 HQ swap
-// and the issue-27 refrain rework; section identity (waypoints, bands,
-// minimap) per issue-29; palette arrives as CSS custom properties set
-// inline from console-tokens (console-vars.ts).
+// The production Alfredo landing page. Spine after the #84 revision pass:
+// hero → Day one → showcase → comparison → founder note → crescendo → FAQ →
+// Under the hood → final CTA. "Every day after" is deleted: the page argued
+// the same pain-to-payoff case three times, so tab sprawl is stated once in
+// the showcase sub and called back by the crescendo. The issue-14 copy-verbatim
+// lock and the issue-27 refrain rework no longer describe the sections #84
+// rewrote; section identity (waypoints, bands, minimap) per issue-29; palette
+// arrives as CSS custom properties set inline from console-tokens
+// (console-vars.ts).
 import { createFileRoute } from "@tanstack/react-router";
 import { Comparison } from "#/components/landing/comparison";
 import { consoleCssVars } from "#/components/landing/console-vars";
 import { Crescendo } from "#/components/landing/crescendo";
 import { DayOne } from "#/components/landing/day-one";
-import { EveryDayAfter } from "#/components/landing/every-day-after";
 import { Faq } from "#/components/landing/faq";
 import { FinalCta } from "#/components/landing/final-cta";
 import { Footer } from "#/components/landing/footer";
@@ -21,9 +23,10 @@ import { Hero } from "#/components/landing/hero";
 import { KeycapCoupling } from "#/components/landing/keycap-coupling";
 import { Minimap } from "#/components/landing/minimap";
 import { Showcase } from "#/components/landing/showcase";
-// PROTOTYPE (wayfinder #42): ?sim=spectacle|pain swaps Every day after's
-// anchor for the sim attract loop + fullscreen playable sim, dev builds
-// only. Remove with src/components/prototype/sim-pass.tsx.
+// PROTOTYPE (wayfinder #42): ?sim=spectacle|pain mounts the sim attract loop
+// + fullscreen playable sim, dev builds only. It carries its own copy of the
+// deleted "Every day after" section, so it stands alone now.
+// Remove with src/components/prototype/sim-pass.tsx.
 import {
 	SimActTwo,
 	SimSwitcher,
@@ -57,16 +60,19 @@ function LandingPage() {
 				<Hero />
 				<DayOne />
 				<Showcase />
-				{sim === null ? <EveryDayAfter /> : <SimActTwo variant={sim} />}
-				{/* #74 (variant E): the comparison section sits between Every day
-				    after and the founder note (#41 decision 3) — waypoint 04 KEEP,
-				    everything after renumbers +1. */}
+				{/* The sim prototype used to replace "Every day after" here; with
+				    that section deleted (#84) it mounts on its own, still dev-only
+				    and still behind ?sim= (its own map, #72). */}
+				{sim !== null && <SimActTwo variant={sim} />}
+				{/* #74 (variant E): the comparison section sits between the showcase
+				    and the founder note (#41 decision 3) — waypoint 03 KEEP. */}
 				<Comparison />
 				<FounderNote />
 				<Crescendo />
 				<Faq />
-				{/* #49 round 2: glossary sits BEFORE "Get in" (the final CTA),
-				    not at the page tail — waypoint 08 TERMS, Get in → 09. */}
+				{/* "Under the hood" (formerly the glossary) sits BEFORE "Get in"
+				    (the final CTA), not at the page tail — waypoint 07, Get in → 08
+				    (#49 round 2 slot, kept by #84). */}
 				<Glossary />
 				<FinalCta />
 			</main>

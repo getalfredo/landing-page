@@ -110,6 +110,18 @@
 	align-items: center;
 	padding: 64px 24px 0;
 }
+/* #84: licence + first-100 note under the waitlist consent line. Mono
+   micro-type like .wf-consent so the form and the note read as one block,
+   one step up in size because these are facts, not fine print. */
+.lp-hero-note {
+	margin: 12px auto 0;
+	max-width: 52ch;
+	font-family: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
+	font-size: 13px;
+	line-height: 1.7;
+	letter-spacing: 0.03em;
+	color: var(--paper-soft);
+}
 /* #68: the sprawl-contrast etch below the demo glass — inert typography;
    the accent span rhymes with the H1's "one HQ" two beats above */
 .lp-hero-tabs {

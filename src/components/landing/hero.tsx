@@ -22,6 +22,13 @@ export function Hero() {
 			</p>
 			<div className="lp-hero-cta" id="waitlist">
 				<WaitlistForm source="hero" />
+				{/* #84: the licence and the access mechanic sit under the form's
+				    consent line, where a reader decides whether to type an email.
+				    MIT is claimable as of #83, which put the licence in the repo. */}
+				<p className="lp-hero-note">
+					Alfredo is free and MIT-licensed, and runs on your own server. The
+					first 100 get in before public launch.
+				</p>
 			</div>
 			<div className="mt-16 lg:mt-32">
 				<HeroDemo />

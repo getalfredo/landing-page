@@ -13,17 +13,19 @@
 import { useEffect, useRef } from "react";
 import { ink } from "#/lib/console-tokens";
 
+// Nine sections after #84 deleted "Every day after" (which held 03 OPERATE).
+// The `wp-terms` id is kept for the renamed "Under the hood" section so no
+// in-page anchor breaks; only its number and label move.
 const SECTIONS = [
-	{ id: "wp-hero", index: "00", label: "HQ" },
+	{ id: "wp-hero", index: "00", label: "HERO" },
 	{ id: "wp-deploy", index: "01", label: "DEPLOY" },
 	{ id: "wp-hq", index: "02", label: "THE HQ" },
-	{ id: "wp-operate", index: "03", label: "OPERATE" },
-	{ id: "wp-compare", index: "04", label: "KEEP" },
-	{ id: "wp-founder", index: "05", label: "FOUNDER" },
-	{ id: "wp-payoff", index: "06", label: "THE PAYOFF" },
-	{ id: "wp-questions", index: "07", label: "QUESTIONS" },
-	{ id: "wp-terms", index: "08", label: "TERMS" },
-	{ id: "wp-get-in", index: "09", label: "GET IN" },
+	{ id: "wp-compare", index: "03", label: "KEEP" },
+	{ id: "wp-founder", index: "04", label: "FOUNDER" },
+	{ id: "wp-payoff", index: "05", label: "THE PAYOFF" },
+	{ id: "wp-questions", index: "06", label: "QUESTIONS" },
+	{ id: "wp-terms", index: "07", label: "UNDER THE HOOD" },
+	{ id: "wp-get-in", index: "08", label: "GET IN" },
 ];
 
 const ACTIVE = ink.amberRgb.split(",").map(Number);

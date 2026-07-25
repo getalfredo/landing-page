@@ -1,56 +1,15 @@
-/* Glossary section (wayfinder #49, variant D "Vocabulary tree"). Consumes
-   the shared console tokens (var(--…) set on the .lp root from
-   console-vars.ts); defines no palette literals of its own. */
+/* "Under the hood" section (#84; variant D "Vocabulary tree" from wayfinder
+   #49). Consumes the shared console tokens (var(--…) set on the .lp root from
+   console-vars.ts); defines no palette literals of its own.
 
-/* ---------- collapsed affordance ---------- */
-.glp-collapsed {
-	display: inline-flex;
-	align-items: center;
-	gap: 14px;
-	margin: 8px auto 0;
-	padding: 16px 26px;
-	border: 1px solid var(--seam);
-	border-radius: 999px;
-	background: linear-gradient(180deg, var(--panel) 0%, var(--surface) 100%);
-	cursor: pointer;
-	transition:
-		border-color 0.2s ease,
-		box-shadow 0.2s ease;
-}
-.glp-collapsed:hover {
-	border-color: rgba(var(--amber-rgb), 0.4);
-	box-shadow: 0 0 24px rgba(var(--amber-rgb), 0.12);
-}
-/* expand/collapse caret (signal pass, #78): amber action glyph replacing
-   the round LED — ▸ collapsed, ▾ expanded */
-.glp-caret {
-	color: var(--amber);
-}
-.glp-collapsed-label {
-	color: var(--paper);
-}
-.glp-collapsed-cue {
-	color: var(--amber);
-}
+   The collapsed-pill and close-button rules are gone with the opt-in
+   affordance #84 removed — the section is open by default now. */
 
-/* ---------- expanded: hint + close ---------- */
+/* ---------- tree hint ---------- */
 .glp-tree-hint {
 	margin: 14px auto 0;
 	letter-spacing: 0.3em;
 	opacity: 0.7;
-}
-.glp-collapse-close {
-	margin: 30px auto 0;
-	padding: 8px 16px;
-	background: transparent;
-	border: 1px solid var(--seam);
-	border-radius: 8px;
-	color: var(--paper-soft);
-	cursor: pointer;
-	transition: color 0.15s ease;
-}
-.glp-collapse-close:hover {
-	color: var(--paper);
 }
 
 /* ---------- the tree ---------- */

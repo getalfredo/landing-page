@@ -1,7 +1,10 @@
 // Showcase per issue-19 (approved variant T, the Intent Switchboard): four
 // intent keycaps on the rail, one composite panel per view, 5s auto-rotate
-// with per-cap progress, pinned skeleton (#20). Heading/sub verbatim from
-// issue-14 with the issue-17 swap (Inside the headquarters.). Rotation
+// with per-cap progress, pinned skeleton (#20). The heading keeps the
+// issue-17 swap (Inside the headquarters.); the sub is no longer issue-14
+// verbatim — #84 folded the tab-sprawl pain line into it, because the section
+// that used to state that pain ("Every day after") is deleted and the page
+// now makes the argument once, here, before the payoff. Rotation
 // freezes for prefers-reduced-motion and a manual pause keycap (WCAG 2.2.2);
 // the rail is a full APG tabs pattern (tabpanel + roving tabindex).
 import { useEffect, useRef, useState } from "react";
@@ -76,7 +79,8 @@ export function Showcase() {
 			<Waypoint index="02" label="THE HQ" />
 			<h2 className="lp-h2">Inside the headquarters.</h2>
 			<p className="lp-sub">
-				The views you get on day one, across every project you run.
+				Every project you ship adds another set of dashboards to check. These
+				are the views you get on day one instead, across every project you run.
 			</p>
 
 			<div className="wsi-bezel">

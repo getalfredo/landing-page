@@ -1,6 +1,6 @@
 // The "but can't what I already use do this?" section (wayfinder #74),
-// placed between Every day after and the founder note (#41 decision 3) as
-// waypoint 04 KEEP. Design locked as variant E "Comparison table" (#43):
+// placed between the showcase and the founder note (#41 decision 3) as
+// waypoint 03 KEEP. Design locked as variant E "Comparison table" (#43):
 // pick ONE competitor from the COMPARE AGAINST selector and see Alfredo
 // against just that one, inverted — the seven #63 capability axes are the
 // columns, the two products are the rows, Alfredo the highlighted row.
@@ -27,6 +27,13 @@
 // Copy is a #14 proposal distilled from docs/research/64-landscape-scoring.md
 // (pricing stamped 2026-07-18). No SIMULATED etch: this is prose, not a
 // product-looking screenshot (honesty rule scoped per #15).
+//
+// #84 deleted the section-level `NOT FOR YOU IF` block that #63 §5.4 put here.
+// It was the credibility counterweight to a table where Alfredo is green in
+// all seven cells, and the only place the page called itself an early
+// prototype; both are accepted losses, because it stalled the page at its
+// midpoint. The per-cell qualifiers and every competitor's real green wins
+// remain the anti-strawman guard (#41), so that job is not unowned.
 import { useState } from "react";
 import { Waypoint } from "#/components/landing/waypoint";
 import "#/components/landing/comparison.css";
@@ -68,7 +75,7 @@ const COLUMNS: Column[] = [
 			{ s: "auto", q: "All projects" },
 			{ s: "auto", q: "Included" },
 			{ s: "auto", q: "Zero setup" },
-			{ s: "auto", q: "Flat, your box" },
+			{ s: "auto", q: "MIT, your box" },
 		],
 	},
 	{
@@ -170,11 +177,6 @@ const STATUS_LABEL: Record<CellStatus, string> = {
 	manual: "manual",
 	none: "not possible",
 };
-
-// The section-level honesty block (#63 §5.4), assembled from the stay-put-if
-// lines into one list rather than repeated per block.
-const NOT_FOR_YOU =
-	"Skip Alfredo if you enjoy wiring each project yourself, if you want zero servers and never think about ops, if you already run a happy Grafana or Datadog setup, or if you need deep APM, tracing, or a managed Postgres backend today. And Alfredo is an early, unproven prototype. Every tool above is the mature, proven thing.";
 
 const HEAD = {
 	kicker: "BUT CAN'T WHAT I ALREADY USE DO THIS?",
@@ -328,25 +330,14 @@ function CompareTable() {
 	);
 }
 
-// One "who should NOT use Alfredo" list, section-level per #63 §5.4.
-function NotForYou() {
-	return (
-		<p className="cmp-notfor">
-			<span className="lp-etch cmp-notfor-label">NOT FOR YOU IF</span>
-			{NOT_FOR_YOU}
-		</p>
-	);
-}
-
 export function Comparison() {
 	return (
 		<section className="lp-section cmp-section" id="wp-compare">
-			<Waypoint index="04" label="KEEP" />
+			<Waypoint index="03" label="KEEP" />
 			<p className="lp-etch cmp-kicker">{HEAD.kicker}</p>
 			<h2 className="lp-h2">{HEAD.h2}</h2>
 			<p className="lp-body">{HEAD.intro}</p>
 			<CompareTable />
-			<NotForYou />
 		</section>
 	);
 }

@@ -1,8 +1,10 @@
 // FAQ per issue-31 (approved variant A, exclusive accordion panel): one
 // console glass panel, six seam-divided rows with etched indexes and an
 // amber LED that lights on the open row (navigation signal, #80). Exactly one answer is visible at all times —
-// first open on load, clicking the open row is a no-op. Copy verbatim from
-// issue-14; the last answer links the privacy page (issue-8).
+// first open on load, clicking the open row is a no-op. The last answer links
+// the privacy page (issue-8). Copy was issue-14 verbatim until #84 rewrote the
+// open-source answer: it now names MIT and links the repo, which it could not
+// do before #83 put a licence there.
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Waypoint } from "#/components/landing/waypoint";
@@ -40,7 +42,20 @@ const QA: { q: string; a: React.ReactNode }[] = [
 	},
 	{
 		q: "Is Alfredo open source?",
-		a: <>Yes. Self-hosting only counts if you can read what you're hosting.</>,
+		a: (
+			<>
+				Yes, under the MIT licence. You can read, fork and change all of it at{" "}
+				<a
+					className="lp-link"
+					href="https://github.com/getalfredo/alfredo"
+					target="_blank"
+					rel="noreferrer"
+				>
+					github.com/getalfredo/alfredo
+				</a>
+				.
+			</>
+		),
 	},
 	{
 		q: "What if Alfredo disappears?",
@@ -72,7 +87,7 @@ export function Faq() {
 
 	return (
 		<section className="lp-section" id="wp-questions">
-			<Waypoint index="07" label="QUESTIONS" />
+			<Waypoint index="06" label="QUESTIONS" />
 			<h2 className="lp-h2">Questions.</h2>
 			<div className="lp-faq-panel">
 				{QA.map((item, i) => {

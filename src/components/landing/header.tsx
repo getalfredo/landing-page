@@ -1,5 +1,6 @@
-// Sticky glass header per issue-30: wordmark top-left, SELF-HOSTED etch and
-// a "Join the waitlist" scroll button top-right, no nav. The button stays
+// Sticky glass header per issue-30: wordmark top-left, SELF-HOSTED · MIT etch
+// (#84: the licence exists as of #83, so the page can name it) and a
+// "Join the waitlist" scroll button top-right, no nav. The button stays
 // calm bone until the hero waitlist form scrolls past the top of the
 // viewport, then arms amber — one hot key always in reach without competing
 // with the hero demo while it is on screen.
@@ -48,7 +49,7 @@ export function Header() {
 		<header className={armed ? "lp-header lp-header-armed" : "lp-header"}>
 			<Wordmark />
 			<span className="lp-header-right">
-				<span className="lp-etch">SELF-HOSTED</span>
+				<span className="lp-etch">SELF-HOSTED · MIT</span>
 				<button
 					type="button"
 					className={`lp-btn ${armed ? "lp-btn-armed" : "lp-btn-keycap"} lp-header-btn`}
