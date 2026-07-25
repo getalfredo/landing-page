@@ -783,6 +783,56 @@
 	}
 }
 
+/* #86 record pings: rings off the tile whose number moved, plus a punch on
+   the number itself. Bigger and more frequent than the birth ripple above,
+   because a record is the loudest thing the demo has to say. The tile clips
+   its overflow by default, so it opens up for the ring and lifts over its
+   neighbours while the ring is out. */
+.hd-tile-ping {
+	overflow: visible;
+	z-index: 2;
+}
+.hd-ping {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	border: 1px solid var(--amber);
+	box-shadow: 0 0 14px rgba(var(--amber-rgb), 0.35);
+	animation: hd-ping 1.15s cubic-bezier(0.15, 0.7, 0.3, 1) both;
+}
+.hd-ping-late {
+	animation-delay: 0.3s;
+}
+@keyframes hd-ping {
+	from {
+		opacity: 0.9;
+		transform: scale(0.78);
+	}
+	to {
+		opacity: 0;
+		transform: scale(1.16);
+	}
+}
+.hd-tile-punch {
+	display: inline-block;
+	transform-origin: left center;
+	color: var(--amber);
+	text-shadow: 0 0 12px rgba(var(--amber-rgb), 0.45);
+	animation: hd-punch 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.35) both;
+}
+@keyframes hd-punch {
+	0% {
+		transform: scale(1);
+	}
+	30% {
+		transform: scale(1.3);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
 /* ---- mobile: the vertical variant, bottom sheet (#26) ---- */
 
 @media (max-width: 640px) {

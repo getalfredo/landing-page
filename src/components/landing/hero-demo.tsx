@@ -4,6 +4,9 @@
 // sheet and hides after each deploy. The loop is a pure function of time —
 // worldAt(t) — driven by one rAF clock, so the YouTube-style scrubber
 // (chapter titles, milestone diamonds) replays any moment exactly.
+// #86 puts a warp between the clock and the story so records play in slow
+// motion; the scrubber reads the same mapping, so a diamond still sits
+// where seeking to it lands.
 // Story: landing-page → shipnote → cronpilot (owns the incident) →
 // snapkit (slow start → viral → first revenue), then ALL QUIET, teardown,
 // empty, loop. Reduced motion gets a static composed frame mid-story; the
@@ -271,6 +274,136 @@ function milestoneAt(t: number): Milestone | null {
 	return MILESTONES.find((m) => t >= m.celAt && t < m.celEnd) ?? null;
 }
 
+// which tile a record moved, so the ping fires on the number that changed
+// (#86). `p3` has no tile — the project card going live already carries its
+// own green ripple, and a second ping on the same beat would double it.
+const MS_TILE: Record<string, "waitlist" | "traffic" | "mrr" | null> = {
+	v100: "traffic",
+	p3: null,
+	wl50: "waitlist",
+	eur1: "mrr",
+	wl100: "waitlist",
+};
+
+/* ------------------------------------------------------------- the warp -- */
+// #86 — slow motion on the record moments, at zero cost to the loop.
+//
+// The clock the rAF loop advances is NOT story time. This warp maps one to
+// the other: story time decelerates into each record, then accelerates back
+// out, repaying the borrowed seconds before the celebration window closes.
+// Every window is time-neutral by construction, so CLOCK_TOTAL === TOTAL and
+// no beat downstream of a record shifts by a millisecond.
+//
+// Self-financing matters because the timeline has no slack to spend. #86's
+// scope proposed paying for the warp by halving the CAST dwells, on the
+// reading that 23.2s of dwell is "dead air by construction". It is not: the
+// dwells are the windows every story beat is scheduled inside. Chapter 1's
+// 5.4s carries SIGNUPS, the landing-page spike and the `100th visitor`
+// record; chapter 2's 6.8s carries the multi-project surge, `3 projects
+// live`, the DOWN incident and its recovery, and `50 on the waitlist`;
+// chapter 3's 8.6s carries RETIRED, VIRAL, all three payments and both
+// closing records. Halving them drops `100 on the waitlist` off the loop
+// outright — the waitlist stops crossing 100 before QUIET_AT — and lands the
+// incident on top of snapkit's deploy form. The largest real gap anywhere is
+// 2.42s.
+
+const WARP_SLOW = 0.5; // story seconds per clock second at the record
+const WARP_PRE = 0.3; // deceleration starts this early
+const WARP_HOLD = 0.4; // ...and holds this long past the crossing
+const WARP_CATCH_MAX = 1.9; // ceiling on the catch-up, so numbers never race
+// The approach is spent before the record card appears and repaid while it is
+// up, so a pre-roll costs the card that much screen time. `3 projects live` is
+// already cut short by the incident blackout, so a short window keeps its card
+// and takes its slow motion entirely from the far side of the crossing.
+const WARP_MIN_CARD = 2.2;
+
+type WarpSeg = {
+	s0: number; // story time in
+	s1: number; // story time out
+	k: number; // story seconds per clock second
+	c0: number; // clock time in
+	c1: number; // clock time out
+};
+
+const WARP: WarpSeg[] = (() => {
+	// rate changes in story time, before the clock offsets are accumulated
+	const rates: { s0: number; s1: number; k: number }[] = [];
+	let prevEnd = 0;
+	for (const m of MILESTONES) {
+		const win = m.celEnd - m.celAt;
+		const pre = Math.min(
+			WARP_PRE,
+			Math.max(0, m.celAt - prevEnd),
+			Math.max(0, win - WARP_MIN_CARD),
+		);
+		const hold = Math.min(WARP_HOLD, win * 0.5);
+		const slowLen = pre + hold;
+		const catchLen = win - hold;
+		// borrow what the catch-up window can repay without racing
+		const borrow = Math.min(
+			slowLen * (1 / WARP_SLOW - 1),
+			catchLen * (1 - 1 / WARP_CATCH_MAX),
+		);
+		if (slowLen <= 0 || catchLen <= 0 || borrow <= 0) continue;
+		rates.push({
+			s0: m.celAt - pre,
+			s1: m.celAt + hold,
+			k: slowLen / (slowLen + borrow),
+		});
+		rates.push({
+			s0: m.celAt + hold,
+			s1: m.celEnd,
+			k: catchLen / (catchLen - borrow),
+		});
+		prevEnd = m.celEnd;
+	}
+	// fill the gaps at 1x and accumulate the clock
+	const segs: WarpSeg[] = [];
+	let s = 0;
+	let c = 0;
+	const push = (s0: number, s1: number, k: number) => {
+		if (s1 <= s0) return;
+		const c1 = c + (s1 - s0) / k;
+		segs.push({ s0, s1, k, c0: c, c1 });
+		c = c1;
+	};
+	for (const r of rates) {
+		push(s, r.s0, 1);
+		push(r.s0, r.s1, r.k);
+		s = r.s1;
+	}
+	push(s, TOTAL, 1);
+	return segs;
+})();
+
+const CLOCK_TOTAL = WARP[WARP.length - 1].c1;
+
+/** clock seconds → story seconds */
+function storyAt(c: number) {
+	for (const seg of WARP)
+		if (c < seg.c1) return seg.s0 + Math.max(0, c - seg.c0) * seg.k;
+	return TOTAL;
+}
+
+/** story seconds → clock seconds */
+function clockAt(s: number) {
+	for (const seg of WARP)
+		if (s < seg.s1) return seg.c0 + Math.max(0, s - seg.s0) / seg.k;
+	return CLOCK_TOTAL;
+}
+
+// exported for hero-demo-warp.test.ts, which holds the invariants the warp
+// only earns its place by keeping: neutral, monotonic, records unmoved
+export const __warp = {
+	storyAt,
+	clockAt,
+	MILESTONES,
+	TOTAL,
+	CLOCK_TOTAL,
+	WARP,
+	WARP_SLOW,
+};
+
 /* --------------------------------------------------------- worldAt(t) -- */
 
 type ProjStatus = "prov" | "live" | "down" | "off" | "out";
@@ -452,7 +585,8 @@ function worldAt(t: number): World {
 	};
 }
 
-/* progress bar chapter segments */
+/* progress bar chapter segments — widths in clock seconds, so a chapter that
+   contains a warped record reads as wide as it actually plays (#86) */
 const BAR_SEGS = [
 	{ from: 0, to: CH[0].plusAt, label: "" },
 	...CH.map((ch, i) => ({
@@ -461,7 +595,7 @@ const BAR_SEGS = [
 		label: ch.name,
 	})),
 	{ from: QUIET_AT, to: TOTAL, label: "" },
-];
+].map((seg) => ({ ...seg, from: clockAt(seg.from), to: clockAt(seg.to) }));
 
 /* ---------------------------------------------------- the demo engine -- */
 
@@ -476,13 +610,13 @@ export function HeroDemo() {
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 			// static composed frame: mid-story, three projects, surge visible;
 			// the scrubber still works — each seek is a discrete jump
-			setNow(MULTI[0] + 0.8);
+			setNow(clockAt(MULTI[0] + 0.8));
 			return;
 		}
 		origin.current = performance.now() / 1000;
 		let raf = 0;
 		const tick = () => {
-			setNow((performance.now() / 1000 - origin.current) % TOTAL);
+			setNow((performance.now() / 1000 - origin.current) % CLOCK_TOTAL);
 			raf = requestAnimationFrame(tick);
 		};
 		raf = requestAnimationFrame(tick);
@@ -490,12 +624,13 @@ export function HeroDemo() {
 	}, []);
 
 	const seek = (t: number) => {
-		const clamped = Math.max(0, Math.min(TOTAL - 0.01, t));
+		const clamped = Math.max(0, Math.min(CLOCK_TOTAL - 0.01, t));
 		origin.current = performance.now() / 1000 - clamped;
 		setNow(clamped);
 	};
 
-	const w = worldAt(now);
+	// `now` is clock time; everything the story derives from is warped time
+	const w = worldAt(storyAt(now));
 
 	return (
 		<section
@@ -541,7 +676,7 @@ function ProgressBar({
 	const seekFromPointer = (clientX: number) => {
 		const rect = trackRef.current?.getBoundingClientRect();
 		if (!rect) return;
-		onSeek(((clientX - rect.left) / rect.width) * TOTAL);
+		onSeek(((clientX - rect.left) / rect.width) * CLOCK_TOTAL);
 	};
 
 	const onPointerDown = (e: React.PointerEvent) => {
@@ -560,7 +695,7 @@ function ProgressBar({
 		if (e.key === "ArrowRight") onSeek(now + 2);
 		else if (e.key === "ArrowLeft") onSeek(now - 2);
 		else if (e.key === "Home") onSeek(0);
-		else if (e.key === "End") onSeek(TOTAL - 0.01);
+		else if (e.key === "End") onSeek(CLOCK_TOTAL - 0.01);
 		else return;
 		e.preventDefault();
 	};
@@ -578,9 +713,9 @@ function ProgressBar({
 				tabIndex={0}
 				aria-label="Demo timeline"
 				aria-valuemin={0}
-				aria-valuemax={Math.round(TOTAL)}
+				aria-valuemax={Math.round(CLOCK_TOTAL)}
 				aria-valuenow={Math.round(now)}
-				aria-valuetext={`${Math.round(now)} of ${Math.round(TOTAL)} seconds${
+				aria-valuetext={`${Math.round(now)} of ${Math.round(CLOCK_TOTAL)} seconds${
 					active ? `, chapter ${active}` : ""
 				}`}
 			>
@@ -611,16 +746,20 @@ function ProgressBar({
 						</div>
 					);
 				})}
-				{/* record markers, youtube key-moment style (#46) */}
-				{MILESTONES.map((m) => (
-					<span
-						className={`hd-ms-mark${now >= m.at ? " hd-ms-mark-hit" : ""}`}
-						key={m.id}
-						title={m.big}
-						aria-hidden="true"
-						style={{ left: `${(m.at / TOTAL) * 100}%` }}
-					/>
-				))}
+				{/* record markers, youtube key-moment style (#46) — placed and lit
+				    in clock time, so a diamond sits where seeking to it lands */}
+				{MILESTONES.map((m) => {
+					const at = clockAt(m.at);
+					return (
+						<span
+							className={`hd-ms-mark${now >= at ? " hd-ms-mark-hit" : ""}`}
+							key={m.id}
+							title={m.big}
+							aria-hidden="true"
+							style={{ left: `${(at / CLOCK_TOTAL) * 100}%` }}
+						/>
+					);
+				})}
 			</div>
 		</div>
 	);
@@ -686,6 +825,11 @@ function Dash({ w }: { w: World }) {
 	// a focus link, so the eye connects card ↔ story; suppressed during
 	// milestone beats and never fighting the red DOWN state.
 	const focus = !w.milestone && "proj" in w.spot ? w.spot.proj : null;
+	// #86: the record pings the tile whose number moved. Keyed by milestone id
+	// so each record remounts the rings and replays them.
+	const ms = w.milestone;
+	const ping = ms && MS_TILE[ms.id] ? ms.id : null;
+	const pinged = ms ? MS_TILE[ms.id] : null;
 	return (
 		<div className="hd-dash">
 			{/* thin fixed top row: every project + the add-new control */}
@@ -745,11 +889,19 @@ function Dash({ w }: { w: World }) {
 					etch="WAITLIST"
 					num={fmt(w.waitlist)}
 					ripple={w.spot.kind === "signups"}
+					ping={pinged === "waitlist" ? ping : null}
 				/>
-				<div className="hd-tile">
+				<div
+					className={`hd-tile${pinged === "traffic" ? " hd-tile-ping" : ""}`}
+				>
+					{pinged === "traffic" && ping && <Ping key={ping} />}
 					<span className="hd-etch">TRAFFIC</span>
 					<div className="hd-tile-row">
-						<span className="hd-tile-num">
+						<span
+							className={`hd-tile-num${
+								pinged === "traffic" ? " hd-tile-punch" : ""
+							}`}
+						>
 							{fmt(Math.round(w.rate * 60))}/min
 						</span>
 						<span className="hd-trend">
@@ -770,9 +922,23 @@ function Dash({ w }: { w: World }) {
 					etch="MRR"
 					num={`€ ${fmt(w.mrr)}`}
 					ripple={w.spot.kind === "payments" && w.toasts.length > 0}
+					ping={pinged === "mrr" ? ping : null}
 				/>
 			</div>
 		</div>
+	);
+}
+
+/* #86: two rings off the tile that moved, the second trailing the first.
+   Deliberately not a full-bezel flash — a whole-panel strobe is a
+   photosensitivity concern, and reduced-motion suppresses it anyway, so half
+   the audience it was meant for would never see it. */
+function Ping() {
+	return (
+		<>
+			<span className="hd-ping" />
+			<span className="hd-ping hd-ping-late" />
+		</>
 	);
 }
 
@@ -780,16 +946,21 @@ function Tile({
 	etch,
 	num,
 	ripple,
+	ping,
 }: {
 	etch: string;
 	num: string;
 	ripple?: boolean;
+	ping?: string | null;
 }) {
 	return (
-		<div className="hd-tile">
+		<div className={`hd-tile${ping ? " hd-tile-ping" : ""}`}>
 			{ripple && <span className="hd-ripple hd-ripple-green" />}
+			{ping && <Ping key={ping} />}
 			<span className="hd-etch">{etch}</span>
-			<span className="hd-tile-num">{num}</span>
+			<span className={`hd-tile-num${ping ? " hd-tile-punch" : ""}`}>
+				{num}
+			</span>
 		</div>
 	);
 }
