@@ -1,6 +1,7 @@
 {
   "name": "landing-page",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "imports": {
     "#/*": "./src/*"
