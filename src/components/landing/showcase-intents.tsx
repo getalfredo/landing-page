@@ -49,8 +49,6 @@ export const INTENT_ITEMS: {
 	},
 ];
 
-export const ROTATE_MS = 5000;
-
 /* ---------- Health: uptime ticks + error rows, one view ---------- */
 
 const TICK_ROWS = [

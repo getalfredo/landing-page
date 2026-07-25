@@ -3,52 +3,27 @@
 //
 // Setup-tax ledger strip (wayfinder #54, variant c "Flip strip"): between the
 // pain paragraph and the payoff, a two-cap toggle re-lights five slots and a
-// SETUPS DUE counter (5 → 0), auto-switching every 3s with a progress bar.
+// SETUPS DUE counter (5 → 0). #85 removed the 3s auto-switch and the progress
+// bar that counted down to it: the strip is click-only and rests on the setup
+// cost, which the reader clears themselves. That resting state is what the
+// two-column build (#89) needs.
 // Slot state renders as the shared square chip (.lp-sq up/off, #76/#77).
 // The five slots mirror the hero deploy checklist (Auth/Email/Database/
 // Analytics/Payments); at this fold-in the pain paragraph's Secrets sentence
 // was swapped for Payments so the prose five match the strip five (#14
 // amendment). No SIMULATED etch — this is a diagram, not a product-looking
 // screenshot (honesty rule scoped per #15).
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { LoopAnchor } from "#/components/landing/loop-anchor";
-import { usePrefersReducedMotion } from "#/components/landing/use-prefers-reduced-motion";
 import { Waypoint } from "#/components/landing/waypoint";
 import "#/components/landing/day-one.css";
 
 // Mirrors the hero deploy checklist (hero-demo.tsx ALL_SERVICES).
 const ROWS = ["AUTH", "EMAIL", "DATABASE", "ANALYTICS", "PAYMENTS"];
 
-const FLIP_MS = 3000;
-
 function SetupTaxStrip() {
-	const reduced = usePrefersReducedMotion();
-	// Reduced motion starts (and stays, absent clicks) on the payoff state.
+	// Rests on the setup cost; only a cap click moves it.
 	const [wired, setWired] = useState(false);
-	// Counts every flip (auto or manual): keys the progress bar so its fill
-	// animation restarts in sync with each switch.
-	const [cycle, setCycle] = useState(0);
-	// Bumped on manual picks so the interval restarts from that moment.
-	const [resetKey, setResetKey] = useState(0);
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies(resetKey): resetKey restarts the interval so a manual pick gets a full cycle before the next auto-switch.
-	useEffect(() => {
-		if (reduced) {
-			setWired(true);
-			return;
-		}
-		const id = setInterval(() => {
-			setWired((w) => !w);
-			setCycle((c) => c + 1);
-		}, FLIP_MS);
-		return () => clearInterval(id);
-	}, [reduced, resetKey]);
-
-	const pick = (w: boolean) => {
-		setWired(w);
-		setCycle((c) => c + 1);
-		setResetKey((k) => k + 1);
-	};
 
 	return (
 		<div className="ldg-flip">
@@ -61,7 +36,7 @@ function SetupTaxStrip() {
 						type="button"
 						className="lp-etch ldg-flip-cap"
 						aria-pressed={!wired}
-						onClick={() => pick(false)}
+						onClick={() => setWired(false)}
 					>
 						EVERY NEW PROJECT
 					</button>
@@ -69,20 +44,11 @@ function SetupTaxStrip() {
 						type="button"
 						className="lp-etch ldg-flip-cap"
 						aria-pressed={wired}
-						onClick={() => pick(true)}
+						onClick={() => setWired(true)}
 					>
 						WITH ALFREDO
 					</button>
 				</fieldset>
-				{!reduced && (
-					<span className="ldg-flip-progress" aria-hidden="true">
-						<span
-							key={cycle}
-							className="ldg-flip-progress-fill"
-							style={{ animationDuration: `${FLIP_MS}ms` }}
-						/>
-					</span>
-				)}
 			</div>
 			<div className="ldg-flip-row">
 				<ul className="ldg-flip-slots">
@@ -126,11 +92,21 @@ export function DayOne() {
 			</h2>
 			<p className="lp-body">You have an idea. Then the setup starts.</p>
 			<ul className="lp-body-list">
-				<li><strong>Email</strong> for waitlist confirmations</li>
-				<li><strong>Auth</strong> for sign-ups</li>
-				<li><strong>A database</strong> for Auth</li>
-				<li><strong>Analytics</strong> for visitor stats</li>
-				<li><strong>Payments</strong> to get paid</li>
+				<li>
+					<strong>Email</strong> for waitlist confirmations
+				</li>
+				<li>
+					<strong>Auth</strong> for sign-ups
+				</li>
+				<li>
+					<strong>A database</strong> for Auth
+				</li>
+				<li>
+					<strong>Analytics</strong> for visitor stats
+				</li>
+				<li>
+					<strong>Payments</strong> to get paid
+				</li>
 			</ul>
 			<p className="lp-body">
 				You have built all of this before, and you will build it again. Or you

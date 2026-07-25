@@ -1,10 +1,14 @@
 // Shared loop-video mount per issue-15: the approved wiring loop rendered to
 // video at build, mounted below the section copy in console-glass framing (the
 // compositions carry their own bezel chrome inside the frame, so the web
-// glass stays a plain mount — no captions, no SIMULATED etch). Playing
-// loops pause off-viewport; prefers-reduced-motion swaps the video for the
+// glass stays a plain mount — no captions, no SIMULATED etch).
+//
+// #85 replaced the issue-15 autoplay-on-intersection: the loop rests on its
+// poster frame and plays only when the reader asks for it, so the page has one
+// thing moving on its own instead of six. The overlay button covers the media
+// and toggles play/pause. prefers-reduced-motion still swaps the video for the
 // claim-carrying static frame.
-import { useEffect, useRef } from "react";
+import { useRef, useState } from "react";
 import { usePrefersReducedMotion } from "#/components/landing/use-prefers-reduced-motion";
 
 export function LoopAnchor({
@@ -20,30 +24,29 @@ export function LoopAnchor({
 }) {
 	const reduced = usePrefersReducedMotion();
 	const videoRef = useRef<HTMLVideoElement>(null);
+	const [playing, setPlaying] = useState(false);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: the video element mounts/unmounts when `reduced` flips, so the observer must re-attach
-	useEffect(() => {
+	if (reduced) {
+		return (
+			<div className="lp-anchor">
+				<img className="lp-anchor-media" src={reducedSrc} alt={label} />
+			</div>
+		);
+	}
+
+	const toggle = () => {
 		const video = videoRef.current;
 		if (!video) return;
-		const io = new IntersectionObserver(
-			([entry]) => {
-				if (entry.isIntersecting) {
-					video.play().catch(() => {});
-				} else {
-					video.pause();
-				}
-			},
-			{ threshold: 0.2 },
-		);
-		io.observe(video);
-		return () => io.disconnect();
-	}, [reduced]);
+		if (video.paused) {
+			video.play().catch(() => {});
+		} else {
+			video.pause();
+		}
+	};
 
 	return (
 		<div className="lp-anchor">
-			{reduced ? (
-				<img className="lp-anchor-media" src={reducedSrc} alt={label} />
-			) : (
+			<div className="lp-anchor-stage">
 				<video
 					className="lp-anchor-media"
 					ref={videoRef}
@@ -54,8 +57,20 @@ export function LoopAnchor({
 					loop
 					playsInline
 					aria-label={label}
+					onPlay={() => setPlaying(true)}
+					onPause={() => setPlaying(false)}
 				/>
-			)}
+				<button
+					type="button"
+					className={`lp-anchor-toggle${playing ? " lp-anchor-toggle-playing" : ""}`}
+					onClick={toggle}
+					aria-label={playing ? `Pause: ${label}` : `Play: ${label}`}
+				>
+					<span className="lp-etch lp-anchor-cap" aria-hidden="true">
+						{playing ? "II PAUSE" : "▶ PLAY"}
+					</span>
+				</button>
+			</div>
 		</div>
 	);
 }

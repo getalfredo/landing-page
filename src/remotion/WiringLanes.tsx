@@ -317,10 +317,13 @@ export function WiringLanes() {
 	const payOn = frame >= PAYLANE_IN;
 	const retireNote = clamp01(frame, RETIRE + 16, 10);
 
+	// #85: `FLEET` was retired by CONTEXT.md, demo etches included, and it was
+	// baked into the pixels of the payoff section's loop. Plain English replaces
+	// it, matching the hero demo's retired-spot head (#84).
 	return (
 		<ConsoleFrame
 			brand="HQ"
-			mode="FLEET"
+			mode="PROJECTS"
 			refrain="YOUR SERVERS · ONE HQ · N PROJECTS"
 		>
 			<AbsoluteFill style={{ opacity: dim }}>

@@ -1,56 +1,35 @@
 // Showcase per issue-19 (approved variant T, the Intent Switchboard): four
-// intent keycaps on the rail, one composite panel per view, 5s auto-rotate
-// with per-cap progress, pinned skeleton (#20). The heading keeps the
-// issue-17 swap (Inside the headquarters.); the sub is no longer issue-14
-// verbatim — #84 folded the tab-sprawl pain line into it, because the section
-// that used to state that pain ("Every day after") is deleted and the page
-// now makes the argument once, here, before the payoff. Rotation
-// freezes for prefers-reduced-motion and a manual pause keycap (WCAG 2.2.2);
-// the rail is a full APG tabs pattern (tabpanel + roving tabindex).
-import { useEffect, useRef, useState } from "react";
+// intent keycaps on the rail, one composite panel per view, pinned skeleton
+// (#20). The heading keeps the issue-17 swap (Inside the headquarters.); the
+// sub is no longer issue-14 verbatim — #84 folded the tab-sprawl pain line
+// into it, because the section that used to state that pain ("Every day
+// after") is deleted and the page now makes the argument once, here, before
+// the payoff.
+//
+// #85 removed the 5s auto-rotate: it pulled readers off a panel mid-read,
+// which is a carousel. The rail is now click and arrow-key only, so the
+// per-cap progress fill, the pause keycap that existed to satisfy WCAG 2.2.2,
+// and the reduced-motion / rail-focus freezes all went with the rotation. The
+// rail stays a full APG tabs pattern (tabpanel + roving tabindex).
+import { useRef, useState } from "react";
 import {
 	INTENT_ITEMS,
 	INTENT_PANELS,
 	type IntentKey,
-	ROTATE_MS,
 } from "#/components/landing/showcase-intents";
 import "#/components/landing/showcase.css";
-import { usePrefersReducedMotion } from "#/components/landing/use-prefers-reduced-motion";
 import { Waypoint } from "#/components/landing/waypoint";
 
 export function Showcase() {
-	const reduced = usePrefersReducedMotion();
-	const [sel, setSel] = useState<{ key: IntentKey; n: number }>({
-		key: "health",
-		n: 0,
-	});
-	const [paused, setPaused] = useState(false);
-	const [railFocused, setRailFocused] = useState(false);
-	const frozen = reduced || paused || railFocused;
+	const [selKey, setSelKey] = useState<IntentKey>("health");
 	const tabRefs = useRef<Record<IntentKey, HTMLButtonElement | null>>({
 		health: null,
 		activity: null,
 		money: null,
 		mail: null,
 	});
-	const active = INTENT_ITEMS.find((i) => i.key === sel.key);
-	const Panel = INTENT_PANELS[sel.key];
-
-	useEffect(() => {
-		if (frozen) return;
-		const idx = INTENT_ITEMS.findIndex((i) => i.key === sel.key);
-		const t = setTimeout(() => {
-			setSel((prev) => ({
-				key: INTENT_ITEMS[(idx + 1) % INTENT_ITEMS.length].key,
-				n: prev.n + 1,
-			}));
-		}, ROTATE_MS);
-		return () => clearTimeout(t);
-	}, [sel, frozen]);
-
-	const selectKey = (key: IntentKey) => {
-		setSel((prev) => ({ key, n: prev.n + 1 }));
-	};
+	const active = INTENT_ITEMS.find((i) => i.key === selKey);
+	const Panel = INTENT_PANELS[selKey];
 
 	const onTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
 		let nextIdx: number | null = null;
@@ -66,7 +45,7 @@ export function Showcase() {
 		if (nextIdx === null) return;
 		e.preventDefault();
 		const nextKey = INTENT_ITEMS[nextIdx].key;
-		selectKey(nextKey);
+		setSelKey(nextKey);
 		tabRefs.current[nextKey]?.focus();
 	};
 
@@ -88,31 +67,12 @@ export function Showcase() {
 					<span className="scp-etch">ALFREDO OS 0.1</span>
 					<span className="scp-etch">HQ / {active?.etch ?? ""}</span>
 					<span className="scp-etch">SIMULATED DATA</span>
-					<button
-						type="button"
-						className="scp-etch wsi-pause"
-						aria-pressed={paused}
-						aria-label={paused ? "Resume rotation" : "Pause rotation"}
-						onClick={() => setPaused((p) => !p)}
-					>
-						<span aria-hidden="true">{paused ? "▶ PLAY" : "II PAUSE"}</span>
-					</button>
 				</div>
 
 				<div className="wsi-app">
-					<div
-						className="wsi-menu"
-						role="tablist"
-						aria-label="HQ views"
-						onFocus={() => setRailFocused(true)}
-						onBlur={(e) => {
-							if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-								setRailFocused(false);
-							}
-						}}
-					>
+					<div className="wsi-menu" role="tablist" aria-label="HQ views">
 						{INTENT_ITEMS.map((item, idx) => {
-							const on = sel.key === item.key;
+							const on = selKey === item.key;
 							return (
 								<button
 									type="button"
@@ -126,7 +86,7 @@ export function Showcase() {
 									ref={(el) => {
 										tabRefs.current[item.key] = el;
 									}}
-									onClick={() => selectKey(item.key)}
+									onClick={() => setSelKey(item.key)}
 									onKeyDown={(e) => onTabKeyDown(e, idx)}
 								>
 									<span
@@ -135,14 +95,6 @@ export function Showcase() {
 									/>
 									<span className="wsi-key-name">{item.name}</span>
 									<span className="wsi-key-services">{item.services}</span>
-									{on && !frozen && (
-										<span className="wsi-key-track" aria-hidden="true">
-											<span
-												className="wsi-key-fill"
-												key={`${sel.key}-${sel.n}`}
-											/>
-										</span>
-									)}
 								</button>
 							);
 						})}
@@ -151,10 +103,10 @@ export function Showcase() {
 						<div className="wsi-stage">
 							<div
 								className="wsi-view"
-								key={sel.key}
+								key={selKey}
 								role="tabpanel"
-								id={`wsi-panel-${sel.key}`}
-								aria-labelledby={`wsi-tab-${sel.key}`}
+								id={`wsi-panel-${selKey}`}
+								aria-labelledby={`wsi-tab-${selKey}`}
 								// biome-ignore lint/a11y/noNoninteractiveTabindex: APG tabpanel, keyboard-reachable by design (read-only dashboard, no focusable content)
 								tabIndex={0}
 							>

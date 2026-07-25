@@ -31,32 +31,8 @@
 	font-size: 9px;
 	opacity: 0.8;
 }
-.wsi-pause {
-	position: relative;
-	background: none;
-	border: none;
-	padding: 0;
-	font: inherit;
-	cursor: pointer;
-	color: var(--paper-soft);
-	letter-spacing: 0.22em;
-}
-.wsi-pause::after {
-	content: "";
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	width: max(100%, 24px);
-	height: max(100%, 24px);
-	transform: translate(-50%, -50%);
-}
-.wsi-pause:hover {
-	color: var(--paper);
-}
-.wsi-pause:focus-visible {
-	outline: 2px solid var(--green-text);
-	outline-offset: 2px;
-}
+/* #85: the pause keycap and the per-cap progress fill are gone with the
+   auto-rotate they controlled. The top bezel keeps its three etches. */
 .wsi-app {
 	background: var(--surface);
 	border: 1px solid var(--seam);
@@ -152,26 +128,6 @@
 	box-shadow:
 		0 0 8px rgba(var(--keycap-led-on-glow-rgb), 0.95),
 		0 0 0 2px rgba(var(--keycap-ink-rgb), 0.25);
-}
-.wsi-key-track {
-	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	height: 4px;
-	background: rgba(var(--keycap-ink-rgb), 0.16);
-}
-.wsi-key-fill {
-	display: block;
-	height: 100%;
-	width: 0;
-	background: var(--keycap-ink);
-	animation: wsi-fill 5000ms linear forwards;
-}
-@keyframes wsi-fill {
-	to {
-		width: 100%;
-	}
 }
 .wsi-main {
 	display: flex;

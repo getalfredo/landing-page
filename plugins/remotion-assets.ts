@@ -29,9 +29,26 @@ const OUT_DIR = join(ROOT, "public/generated");
 // retirement beat with the LANES KEEP RUNNING etch visible. Frame 380 sits
 // after each composition's last reveal (PatchBay LIVE2=352 + tag fades,
 // Lanes RETIRE=324 + note at ~350) and before the dim-out at 420.
+//
+// Poster frames were frame 0 until #85, which was an empty console — harmless
+// while the loops autoplayed on scroll-in, and the whole picture once they
+// rest on the poster until the reader presses play. Frame 300 is the resting
+// state instead: PatchBay mid-second-deploy with the REUSED tag up, Lanes with
+// all three projects across the five service lanes, both before the
+// end-of-loop beat the reduced-motion still already carries.
 const VIDEO_ASSETS = [
-	{ id: "WiringPatchBay", slug: "wiring-patchbay", reducedMotionFrame: 380 },
-	{ id: "WiringLanes", slug: "wiring-lanes", reducedMotionFrame: 380 },
+	{
+		id: "WiringPatchBay",
+		slug: "wiring-patchbay",
+		posterFrame: 300,
+		reducedMotionFrame: 380,
+	},
+	{
+		id: "WiringLanes",
+		slug: "wiring-lanes",
+		posterFrame: 300,
+		reducedMotionFrame: 380,
+	},
 ] as const;
 
 const STILL_ASSETS = [
@@ -99,7 +116,7 @@ export async function renderAssets() {
 				composition,
 				serveUrl,
 				output: join(OUT_DIR, `${v.slug}-poster.jpg`),
-				frame: 0,
+				frame: v.posterFrame,
 				imageFormat: "jpeg",
 				puppeteerInstance: browser,
 			});
