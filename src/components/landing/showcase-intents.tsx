@@ -285,12 +285,27 @@ const PAYMENTS = [
 	},
 ];
 
+// The foot's ping counter (#94). It used to pad a raw second count, so a reader
+// who stayed on the Money panel for a minute watched it read PINGED YOU 00:60
+// AGO, then 00:99, then 00:120. It now reads mm:ss and stops at 59:59: past an
+// hour the value no longer means "it just pinged you", and a sixth digit would
+// widen the foot's left cell and crowd the SIMULATED FEED etch beside it.
+// State stays a second count, so the cap is a clamp rather than a cleared
+// interval, and React bails out of the identical update.
+const AGO_START = 14;
+const AGO_MAX = 3599;
+
+function fmtAgo(s: number) {
+	const pad = (n: number) => String(n).padStart(2, "0");
+	return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+}
+
 export function MoneyPanel() {
 	const reduced = usePrefersReducedMotion();
-	const [sec, setSec] = useState(14);
+	const [sec, setSec] = useState(AGO_START);
 	useEffect(() => {
 		if (reduced) return;
-		const id = setInterval(() => setSec((s) => s + 1), 1000);
+		const id = setInterval(() => setSec((s) => Math.min(s + 1, AGO_MAX)), 1000);
 		return () => clearInterval(id);
 	}, [reduced]);
 
@@ -339,9 +354,7 @@ export function MoneyPanel() {
 				))}
 			</div>
 			<div className="scp-win-foot">
-				<span className="scp-mono scp-amber">
-					PINGED YOU 00:{String(sec).padStart(2, "0")} AGO
-				</span>
+				<span className="scp-mono scp-amber">PINGED YOU {fmtAgo(sec)} AGO</span>
 				<span className="scp-etch scp-sim">SIMULATED FEED</span>
 			</div>
 		</div>
