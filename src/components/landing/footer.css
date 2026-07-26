@@ -62,8 +62,11 @@
 	text-shadow: 0 0 14px var(--green-glow);
 	font-variant-numeric: tabular-nums;
 }
-.lp-meter-word {
-	color: var(--paper);
+/* #91: a cell with nothing measured behind it dashes in unlit ink, so a dead
+   readout cannot be mistaken for a real value. Replaces .lp-meter-word, which
+   styled the retired SERVED FROM · ONE VPS cell. */
+.lp-meter-nosignal {
+	color: var(--paper-soft);
 	text-shadow: none;
 }
 @media (max-width: 640px) {
