@@ -416,12 +416,83 @@
 	opacity: 1;
 }
 
-/* ---------- Founder note ---------- */
+/* ---------- Founder note (#90) ---------- */
+/* Grid break #1 (#82). .lp-section centers its children; this figure keeps its
+   own left alignment and puts the photograph in the left column, so the quote
+   and its signature share a left edge that sits right of the page's center
+   line. Every placement is explicit rather than auto-flowed, because the
+   mobile rule below reorders the same three children into a quote and a byline
+   row and auto-placement around explicit rows is easy to get wrong.
+   Width: the avatar column plus the gap plus a text column that lands near the
+   54ch .lp-body measure, so the prose keeps the page's line length. */
+.lp-founder {
+	display: grid;
+	grid-template-columns: 112px minmax(0, 1fr);
+	column-gap: 32px;
+	row-gap: 24px;
+	align-items: start;
+	max-width: 680px;
+	margin: var(--gap-body) auto 0;
+	text-align: left;
+}
+/* A real face, so it takes no filter and no crop styling beyond the seam that
+   sits it in the console's material. 512px source, so 112px is crisp to 3x. */
+.lp-founder-avatar {
+	grid-column: 1;
+	grid-row: 1 / span 2;
+	width: 112px;
+	height: 112px;
+	border-radius: 12px;
+	border: 1px solid var(--seam);
+	object-fit: cover;
+	box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+.lp-founder-quote {
+	grid-column: 2;
+	grid-row: 1;
+	margin: 0;
+}
+/* The grid owns the block's width and placement now, so the shared body type
+   keeps only its scale and colour. */
+.lp-founder-body {
+	margin: 0;
+	max-width: none;
+}
 .lp-founder-sig {
-	margin: 28px auto 0;
+	grid-column: 2;
+	grid-row: 2;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 6px 16px;
 	font-family: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
 	font-size: 13.5px;
 	color: var(--paper-soft);
+}
+.lp-founder-name {
+	color: var(--paper);
+}
+/* Below this a 112px avatar column leaves the prose ~26 characters a line, so
+   the quote takes the full width and the avatar drops beside the signature as
+   a byline row. The break survives: the block is still left-aligned, and the
+   face is now attached to the name it signs. */
+@media (max-width: 640px) {
+	.lp-founder {
+		grid-template-columns: 88px minmax(0, 1fr);
+		column-gap: 16px;
+		row-gap: 20px;
+	}
+	.lp-founder-quote {
+		grid-column: 1 / -1;
+	}
+	.lp-founder-avatar {
+		grid-row: 2;
+		width: 88px;
+		height: 88px;
+	}
+	.lp-founder-sig {
+		align-self: center;
+	}
 }
 
 /* ---------- FAQ (issue-31, exclusive accordion panel) ---------- */
