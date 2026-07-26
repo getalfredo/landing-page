@@ -11,6 +11,13 @@ import { remotionAssets } from "./plugins/remotion-assets";
 
 const config = defineConfig({
 	resolve: { tsconfigPaths: true },
+	server: {
+		// Preview links are served over the tailnet by Tailscale Serve, which
+		// preserves the original Host header (`<box>.<tailnet>.ts.net`). Vite's
+		// host check rejects it otherwise, so a preview renders as
+		// "Blocked request" instead of the page.
+		allowedHosts: [".ts.net"],
+	},
 	plugins: [
 		fixRolldownExportAll(),
 		remotionAssets(),
