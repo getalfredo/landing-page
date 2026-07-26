@@ -1,10 +1,22 @@
 // @vitest-environment jsdom
 //
 // #85 guard: the page has one thing moving on its own. These tests hold the
-// three surfaces that used to auto-advance — the wiring loops, the setup-tax
-// flip strip and the intent switchboard — to a resting state that only a
-// reader's click or keypress moves.
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+// surfaces that used to auto-advance to a resting state that only a reader's
+// click or keypress moves.
+//
+// The setup-tax ledger is no longer one of them. #98 reversed #85 for that
+// surface by the dev's decision, so its auto-switch is held here as the
+// behaviour it now is rather than as the absence it was: it flips on its own,
+// a manual pick buys a full cycle, and reduced motion still pins it. The
+// wiring loops and the intent switchboard are unchanged by that reversal, and
+// this file is what would catch it if they drifted.
+import {
+	act,
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DayOne } from "#/components/landing/day-one";
 import { Showcase } from "#/components/landing/showcase";
@@ -61,18 +73,66 @@ describe("the wiring loop", () => {
 	});
 });
 
-describe("the setup-tax flip strip", () => {
-	it("stays on the setup cost until a cap is clicked", () => {
+describe("the setup-tax ledger", () => {
+	it("opens on the setup cost and flips itself every 3s (#98)", () => {
 		render(<DayOne />);
 		expect(screen.getAllByText("AGAIN")).toHaveLength(5);
 		expect(screen.getByText("5")).toBeDefined();
 
-		vi.advanceTimersByTime(30_000);
-		expect(screen.getAllByText("AGAIN")).toHaveLength(5);
-
-		fireEvent.click(screen.getByRole("button", { name: "WITH ALFREDO" }));
+		act(() => {
+			vi.advanceTimersByTime(3000);
+		});
 		expect(screen.getAllByText("WIRED")).toHaveLength(5);
 		expect(screen.getByText("0")).toBeDefined();
+
+		act(() => {
+			vi.advanceTimersByTime(3000);
+		});
+		expect(screen.getAllByText("AGAIN")).toHaveLength(5);
+	});
+
+	it("gives a manual pick a full cycle before the next auto-switch", () => {
+		render(<DayOne />);
+
+		// 2s into the current cycle, the reader picks the wired side.
+		act(() => {
+			vi.advanceTimersByTime(2000);
+		});
+		fireEvent.click(screen.getByRole("button", { name: "WITH ALFREDO" }));
+		expect(screen.getAllByText("WIRED")).toHaveLength(5);
+
+		// The old cycle's remaining 1s must not flip it back out from under them.
+		act(() => {
+			vi.advanceTimersByTime(1500);
+		});
+		expect(screen.getAllByText("WIRED")).toHaveLength(5);
+
+		// A full 3s from the pick does.
+		act(() => {
+			vi.advanceTimersByTime(1600);
+		});
+		expect(screen.getAllByText("AGAIN")).toHaveLength(5);
+	});
+
+	it("pins to the payoff state and runs no fill under reduced motion", () => {
+		vi.stubGlobal(
+			"matchMedia",
+			vi.fn().mockImplementation((query: string) => ({
+				matches: query.includes("prefers-reduced-motion"),
+				media: query,
+				addEventListener: vi.fn(),
+				removeEventListener: vi.fn(),
+			})),
+		);
+		const { container } = render(<DayOne />);
+
+		expect(screen.getAllByText("WIRED")).toHaveLength(5);
+		expect(container.querySelector(".ldg-cap-fill")).toBeNull();
+
+		act(() => {
+			vi.advanceTimersByTime(30_000);
+		});
+		expect(screen.getAllByText("WIRED")).toHaveLength(5);
 	});
 });
 

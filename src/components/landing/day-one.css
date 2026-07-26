@@ -1,11 +1,15 @@
 /* Setup-tax ledger (wayfinder #89, shape chosen in #88) inside Day one.
-   Consumes the shared console tokens (var(--…) set on the .lp root).
-   The AGAIN side dims (paper-soft); the WIRED side lights (phosphor green +
-   glow) — the same LIVE-vs-SIMULATED energy contrast the #50 rule locked. */
+   Consumes the shared console tokens (var(--…) set on the .lp root), plus a
+   ledger-local --red trio scoped to .ldg-ledger below. Red is deliberately
+   not part of the shared ink palette, so each surface that needs it declares
+   its own — the same convention hero-demo.css uses on .hd-bezel and
+   showcase.css on .scp-win, and the same #ff5246.
+   The AGAIN side reads red (the setup is outstanding); the WIRED side lights
+   (phosphor green + glow) — the same LIVE-vs-SIMULATED energy contrast the
+   #50 rule locked. */
 
 .ldg-again {
-	color: var(--paper-soft);
-	opacity: 0.55;
+	color: var(--red);
 }
 .ldg-wired {
 	color: var(--green-text);
@@ -16,6 +20,9 @@
    opt out, so the ledger sets its own left alignment and centers as a block.
    44px is the gap this panel has always carried below the lead line. */
 .ldg-ledger {
+	/* ledger-local incident accent, per the .hd-bezel / .scp-win convention */
+	--red: #ff5246;
+	--red-rgb: 255, 82, 70;
 	margin: 44px auto 0;
 	max-width: 860px;
 	text-align: left;
@@ -46,11 +53,13 @@
 	font-size: 9px;
 	opacity: 0.75;
 }
+/* The resting readout is the count of setups still owed, so it carries the
+   same red as the AGAIN rows it totals. It clears to green. */
 .ldg-due-value {
 	font-family: "IBM Plex Mono", monospace;
 	font-size: 40px;
 	line-height: 1;
-	color: var(--paper-soft);
+	color: var(--red);
 	font-variant-numeric: tabular-nums;
 }
 .ldg-due-clear {
@@ -58,8 +67,6 @@
 	text-shadow: 0 0 16px var(--green-glow);
 }
 
-/* #85 removed the auto-switch, so the progress bar that counted down to it is
-   gone too and the head carries the toggle alone. */
 .ldg-toggle {
 	/* fieldset reset */
 	margin: 0;
@@ -77,6 +84,8 @@
 	padding: 8px 16px;
 	cursor: pointer;
 	color: var(--paper-soft);
+	position: relative;
+	overflow: hidden;
 	transition:
 		background 0.25s ease,
 		color 0.25s ease;
@@ -85,15 +94,42 @@
 	background: rgba(var(--paper-rgb), 0.08);
 	color: var(--paper);
 }
-/* WITH ALFREDO while the ledger rests on the setup cost: the click is what
-   demonstrates the payoff, so the unpressed cap reads as an offer rather than
-   as the dim half of a segmented control. Static affordance, no motion (#85). */
-.ldg-cap-invite {
-	color: var(--paper);
-	box-shadow: inset 0 0 0 1px rgba(var(--led-rgb), 0.35);
+/* #98 variant c: the progress to the next auto-switch has no track of its
+   own. It is the pressed cap's own background sweeping left to right, keyed
+   (in the TSX) to the flip count so it restarts on every switch, manual or
+   automatic. Only the pressed cap's fill runs — the unpressed one would read
+   as a second clock disagreeing with the first. */
+.ldg-cap-fill {
+	position: absolute;
+	inset: 0;
+	display: block;
+	transform-origin: left;
+	transform: scaleX(0);
+	background: rgba(var(--paper-rgb), 0.13);
+	animation: ldg-sweep linear forwards;
 }
-.ldg-cap-invite:hover {
-	background: rgba(var(--led-rgb), 0.08);
+.ldg-cap[aria-pressed="false"] .ldg-cap-fill {
+	display: none;
+}
+/* the label rides above the fill */
+.ldg-cap-text {
+	position: relative;
+}
+@keyframes ldg-sweep {
+	from {
+		transform: scaleX(0);
+	}
+	to {
+		transform: scaleX(1);
+	}
+}
+/* The TSX already withholds the fill under reduced motion (and pins the
+   ledger to the wired state); this is the belt to that pair of braces, so a
+   fill can never sweep if the hook is wrong about the query. */
+@media (prefers-reduced-motion: reduce) {
+	.ldg-cap-fill {
+		display: none;
+	}
 }
 
 .ldg-rows {

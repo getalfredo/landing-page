@@ -18,7 +18,9 @@ const INSTRUMENTS = [
 	["PAYMENTS", "to get paid"],
 ];
 
-// jsdom ships neither matchMedia nor media playback.
+// jsdom ships no matchMedia. Timers are faked so the ledger's 3s auto-switch
+// (#98) cannot fire mid-assertion — these tests are about structure, and the
+// flip itself is held in motion-hierarchy.test.tsx.
 beforeEach(() => {
 	vi.stubGlobal(
 		"matchMedia",
@@ -29,9 +31,11 @@ beforeEach(() => {
 			removeEventListener: vi.fn(),
 		})),
 	);
+	vi.useFakeTimers({ shouldAdvanceTime: true });
 });
 
 afterEach(() => {
+	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
 	cleanup();

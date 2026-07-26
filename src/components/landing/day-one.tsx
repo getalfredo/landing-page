@@ -11,13 +11,23 @@
 //
 // SETUPS DUE leads the panel from the head's top left rather than trailing it
 // as a footer total, so it is the first thing in the panel and the first thing
-// to change on the click. #85 removed the 3s auto-switch, so the ledger is
-// click-only and rests on the setup cost the reader clears themselves.
+// to change when the ledger flips.
+//
+// The ledger auto-switches every 3s (wayfinder #98, variant c "Inside the
+// cap"). #85 had removed that switch and the progress bar with it, on a
+// one-thing-moves-at-a-time rule; #98 reverses that for this surface only —
+// the wiring loops still rest on their posters and the intent switchboard
+// still waits to be clicked. The bar has no track of its own: it sweeps
+// inside the pressed cap of the toggle, so the countdown runs in the control
+// it drives and the panel gains no element and no height. #98 prototyped it
+// against a track on the head seam and a bar across the panel base.
+//
 // Slot state renders as the shared square chip (.lp-sq up/off, #76/#77).
 // No SIMULATED etch — this is a diagram, not a product-looking screenshot
 // (honesty rule scoped per #15).
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LoopAnchor } from "#/components/landing/loop-anchor";
+import { usePrefersReducedMotion } from "#/components/landing/use-prefers-reduced-motion";
 import { Waypoint } from "#/components/landing/waypoint";
 import "#/components/landing/day-one.css";
 
@@ -32,9 +42,48 @@ const ROWS = [
 	{ name: "PAYMENTS", lead: "Payments", why: "to get paid" },
 ];
 
+const FLIP_MS = 3000;
+
 function SetupTaxLedger() {
-	// Rests on the setup cost; only a cap click moves it.
+	const reduced = usePrefersReducedMotion();
+	// Reduced motion starts (and stays, absent clicks) on the payoff state.
 	const [wired, setWired] = useState(false);
+	// Counts every flip, auto or manual: keys the cap fill so its animation
+	// restarts in sync with each switch.
+	const [cycle, setCycle] = useState(0);
+	// Bumped on manual picks so the interval restarts from that moment and a
+	// reader who clicks gets a full cycle rather than whatever was left.
+	const [resetKey, setResetKey] = useState(0);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies(resetKey): resetKey restarts the interval so a manual pick gets a full cycle before the next auto-switch.
+	useEffect(() => {
+		if (reduced) {
+			setWired(true);
+			return;
+		}
+		const id = setInterval(() => {
+			setWired((w) => !w);
+			setCycle((c) => c + 1);
+		}, FLIP_MS);
+		return () => clearInterval(id);
+	}, [reduced, resetKey]);
+
+	const pick = (w: boolean) => {
+		setWired(w);
+		setCycle((c) => c + 1);
+		setResetKey((k) => k + 1);
+	};
+
+	// The countdown, sized to the cap it fills. Only the pressed cap carries a
+	// running one; two would read as two clocks disagreeing.
+	const fill = reduced ? null : (
+		<span
+			key={cycle}
+			className="ldg-cap-fill"
+			style={{ animationDuration: `${FLIP_MS}ms` }}
+			aria-hidden="true"
+		/>
+	);
 
 	return (
 		<div className="ldg-ledger">
@@ -53,21 +102,19 @@ function SetupTaxLedger() {
 						type="button"
 						className="lp-etch ldg-cap"
 						aria-pressed={!wired}
-						onClick={() => setWired(false)}
+						onClick={() => pick(false)}
 					>
-						EVERY NEW PROJECT
+						{fill}
+						<span className="ldg-cap-text">EVERY NEW PROJECT</span>
 					</button>
-					{/* The invitation: clicking it is the moment the payoff below is
-					    demonstrated, so unpressed it reads as an offer rather than as
-					    the dim half of a segmented control. Affordance only, no
-					    motion (#85). */}
 					<button
 						type="button"
-						className={`lp-etch ldg-cap${wired ? "" : " ldg-cap-invite"}`}
+						className="lp-etch ldg-cap"
 						aria-pressed={wired}
-						onClick={() => setWired(true)}
+						onClick={() => pick(true)}
 					>
-						WITH ALFREDO
+						{fill}
+						<span className="ldg-cap-text">WITH ALFREDO</span>
 					</button>
 				</fieldset>
 			</div>
