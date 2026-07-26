@@ -1,0 +1,129 @@
+/* PROTOTYPE — throwaway (wayfinder #98). Placement only; the fill itself is
+   one shared rule across all three variants so nothing but position and width
+   differs. Every colour and token is borrowed from day-one.css / landing.css.
+   Remove with ledger-bar.tsx. */
+
+/* The fill, verbatim in behaviour from the pre-#85 bar (776839a): scaleX from
+   the left over FLIP_MS, keyed by the flip count so it restarts on every
+   switch, manual or automatic. */
+.lbr-fill {
+	display: block;
+	height: 100%;
+	width: 100%;
+	transform-origin: left;
+	transform: scaleX(0);
+	background: rgba(var(--paper-rgb), 0.4);
+	animation: lbr-sweep linear forwards;
+}
+@keyframes lbr-sweep {
+	from {
+		transform: scaleX(0);
+	}
+	to {
+		transform: scaleX(1);
+	}
+}
+
+/* ------------------------------------------------ A — seam: head rule --- */
+
+/* The head's own bottom border becomes the track, so the boundary and the
+   clock are the same line. The border is dropped and a 1px track takes its
+   place at the same offset, spanning the panel's full interior width. */
+.lbr-seam-head {
+	position: relative;
+	border-bottom: 0;
+	padding-bottom: 17px;
+}
+.lbr-seam-track {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: block;
+	height: 1px;
+	background: var(--seam);
+	overflow: hidden;
+}
+
+/* --------------------------------------------- B — base: panel bottom --- */
+
+/* Bleeds to the panel's inner edges so it reads as the ledger's own footer
+   rather than a bar floating inside the padding. 2px, because at the far end
+   of five rows a 1px hairline stops registering as motion. */
+.lbr-base-ledger {
+	position: relative;
+	padding-bottom: 26px;
+	overflow: hidden;
+}
+.lbr-base-track {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: block;
+	height: 2px;
+	background: var(--seam);
+	overflow: hidden;
+}
+
+/* ------------------------------------------- C — cap: inside the pill --- */
+
+/* No track: the fill is the cap's own background, sweeping behind the label.
+   Both caps carry one, so the countdown runs on whichever side is pressed and
+   the reader watches the control rather than a separate readout. */
+.lbr-cap-ledger .ldg-cap {
+	position: relative;
+	overflow: hidden;
+}
+.lbr-cap-fill {
+	position: absolute;
+	inset: 0;
+	display: block;
+	transform-origin: left;
+	transform: scaleX(0);
+	background: rgba(var(--paper-rgb), 0.13);
+	animation: lbr-sweep linear forwards;
+}
+/* Only the pressed cap's fill runs; the unpressed one is dead weight and
+   would read as two clocks disagreeing. */
+.lbr-cap-ledger .ldg-cap[aria-pressed="false"] .lbr-cap-fill {
+	display: none;
+}
+.lbr-cap-text {
+	position: relative;
+}
+
+/* ------------------------------------------------------- switcher ------ */
+
+.lbr-switcher {
+	position: fixed;
+	bottom: 18px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 12px;
+	border-radius: 999px;
+	background: #fff;
+	color: #111;
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 12px;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+.lbr-switcher button {
+	border: 0;
+	background: none;
+	font: inherit;
+	cursor: pointer;
+	padding: 0 4px;
+}
+@media (max-width: 700px) {
+	.lbr-switcher {
+		left: 8px;
+		bottom: 18px;
+		transform: none;
+		font-size: 10px;
+	}
+}
