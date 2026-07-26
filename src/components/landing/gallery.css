@@ -203,6 +203,9 @@
 }
 .gxp-live .lp-section {
 	padding: 0;
+	/* #87 moved the band's boundary gap from padding into margin-top, so the
+	   reset has to clear the margin too or bands float down the stage. */
+	margin: 0;
 }
 .gxp-live > .lp-section > .lp-h2,
 .gxp-live > .lp-section > .lp-sub {

@@ -9,6 +9,22 @@
 	background: var(--bg);
 	color: var(--paper);
 	font-family: "Space Grotesk", "Space Grotesk Fallback", sans-serif;
+
+	/* #87: one knob for vertical rhythm. --section-gap is the empty space at
+	   every section boundary; the three --gap-* steps are the rhythm inside a
+	   section, held as fractions of it so the two never drift apart and the
+	   mobile value falls out of the one override below. Ratios are the ones
+	   the page already had against its old 264px plain-section gap
+	   (56/264, 28/264, 40/264), so desktop barely moves and mobile tightens. */
+	--section-gap: 280px;
+	--gap-waypoint: calc(var(--section-gap) * 0.21);
+	--gap-body: calc(var(--section-gap) * 0.105);
+	--gap-payoff: calc(var(--section-gap) * 0.15);
+}
+@media (max-width: 640px) {
+	.lp {
+		--section-gap: 160px;
+	}
 }
 .lp-etch {
 	font-family: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
@@ -98,7 +114,7 @@
 	text-shadow: 0 0 22px var(--amber-glow);
 }
 .lp-sub {
-	margin: 28px auto 0;
+	margin: var(--gap-body) auto 0;
 	max-width: 70ch;
 	font-size: 18.5px;
 	line-height: 1.7;
@@ -191,10 +207,14 @@
 }
 
 /* ---------- Sections ---------- */
+/* #87: a plain section draws no box, so its top padding *is* the gap. A band
+   draws a border and a background, so its padding reads as interior and the
+   gap has to be margin instead (see .lp-band below). Nothing carries a bottom
+   gap, so exactly one rule owns each boundary and no two ever compete. */
 .lp-section {
 	max-width: 1020px;
-	margin: 8em auto;
-	padding: 136px 24px 0;
+	margin: 0 auto;
+	padding: var(--section-gap) 24px 0;
 	text-align: center;
 }
 
@@ -204,7 +224,7 @@
 	align-items: center;
 	gap: 16px;
 	max-width: 560px;
-	margin: 0 auto 56px;
+	margin: 0 auto var(--gap-waypoint);
 }
 .lp-waypoint-line {
 	flex: 1;
@@ -261,7 +281,7 @@
 /* ---------- Contained bands (issue-29): showcase + amber crescendo ---------- */
 .lp-section.lp-band {
 	max-width: 1080px;
-	margin-top: 136px;
+	margin-top: var(--section-gap);
 	padding: 76px 48px 84px;
 	border-radius: 22px;
 	border: 1px solid var(--seam);
@@ -287,7 +307,7 @@
 	text-wrap: balance;
 }
 .lp-body {
-	margin: 28px auto 0;
+	margin: var(--gap-body) auto 0;
 	max-width: 54ch;
 	font-size: 18px;
 	line-height: 1.75;
@@ -325,7 +345,7 @@
 	background: var(--paper-soft);
 }
 .lp-payoff {
-	margin: 40px auto 0;
+	margin: var(--gap-payoff) auto 0;
 	max-width: 46ch;
 	font-size: 21px;
 	line-height: 1.5;
@@ -492,8 +512,10 @@
 }
 
 /* ---------- Footer (issue-32, nameplate) ---------- */
+/* The nameplate has a border-top, so like a band its padding reads as interior
+   and the boundary above it is margin (#87). */
 .lp-nameplate {
-	margin: 136px auto 0;
+	margin: var(--section-gap) auto 0;
 	max-width: 1020px;
 	padding: 88px 24px 40px;
 	border-top: 1px solid var(--seam);
