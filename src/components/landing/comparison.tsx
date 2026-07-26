@@ -34,7 +34,16 @@
 // prototype; both are accepted losses, because it stalled the page at its
 // midpoint. The per-cell qualifiers and every competitor's real green wins
 // remain the anti-strawman guard (#41), so that job is not unowned.
-import { useState } from "react";
+// #92: below 900px the same table transposes — capabilities become the rows
+// and the two products the columns — because the inverted layout needs 760px
+// and a 390px phone rendered its axis heads as `Wi... / pro... / bi...`, then
+// hid the fix behind an unsignalled horizontal scroll that put Alfredo's
+// answer and the competitor's on different screens. The transpose is CSS
+// only: `display: grid` on the table with `display: contents` on the rows,
+// and every axis-indexed cell carrying `--axis-row` so it can be placed. The
+// DOM order never changes, so the #39 §4 AEO constraint is untouched — all
+// 56 cells are still in the server HTML — and so is the semantic table.
+import { type CSSProperties, useState } from "react";
 import { Waypoint } from "#/components/landing/waypoint";
 import "#/components/landing/comparison.css";
 
@@ -211,6 +220,12 @@ const STATUS_SQ: Record<CellStatus, string> = {
 	none: "lp-sq-none",
 };
 
+// Grid line for the transposed layout: row 1 holds the product names, so
+// capability i sits on row i + 2. Carried by every cell that belongs to an
+// axis — the axis head and both products' answers to it — which is what lets
+// the grid place three DOM-scattered cells on one visual line.
+const axisRow = (i: number) => ({ "--axis-row": i + 2 }) as CSSProperties;
+
 function Pip({ status }: { status: CellStatus }) {
 	return (
 		<span
@@ -228,7 +243,11 @@ function TableRow({ col, rowType }: { col: Column; rowType: string }) {
 				{col.name}
 			</th>
 			{col.cells.map((cell, i) => (
-				<td key={AXES[i]} className={`cmp-tbl-cell cmp-tbl-cell-${cell.s}`}>
+				<td
+					key={AXES[i]}
+					className={`cmp-tbl-cell cmp-tbl-cell-${cell.s}`}
+					style={axisRow(i)}
+				>
 					<Pip status={cell.s} />
 					<span className="cmp-tbl-q">{cell.q}</span>
 				</td>
@@ -242,13 +261,20 @@ function CompareTable() {
 
 	return (
 		<div className="cmp-tbl">
-			<div
-				className="cmp-tbl-picker"
-				role="tablist"
-				aria-label="Compare against"
-			>
-				<span className="lp-etch cmp-tbl-picker-label">COMPARE AGAINST</span>
-				<div className="cmp-tbl-picker-opts">
+			{/* #92: seven buttons wrap to three rows before the table starts on a
+			    phone. Both controls render and CSS shows one — a `display: none`
+			    control is out of the accessibility tree and out of the tab order,
+			    so the reader is never offered two ways to set the same state. The
+			    tablist role wraps only the tabs, so the select is not inside it. */}
+			<div className="cmp-tbl-picker">
+				<span className="lp-etch cmp-tbl-picker-label" id="cmp-picker-label">
+					COMPARE AGAINST
+				</span>
+				<div
+					className="cmp-tbl-picker-opts"
+					role="tablist"
+					aria-label="Compare against"
+				>
 					{COMPETITORS.map((c) => (
 						<button
 							key={c.name}
@@ -262,6 +288,18 @@ function CompareTable() {
 						</button>
 					))}
 				</div>
+				<select
+					className="cmp-tbl-select"
+					aria-labelledby="cmp-picker-label"
+					value={pick}
+					onChange={(e) => setPick(e.target.value)}
+				>
+					{COMPETITORS.map((c) => (
+						<option key={c.name} value={c.name}>
+							{c.name}
+						</option>
+					))}
+				</select>
 			</div>
 
 			<div className="cmp-tbl-scroll">
@@ -273,10 +311,21 @@ function CompareTable() {
 					<thead>
 						<tr>
 							<th className="cmp-tbl-corner" scope="col">
-								<span className="lp-etch">PRODUCT</span>
+								{/* The corner names whatever the first column holds, and
+								    the transpose swaps that. Both labels ship and CSS
+								    picks one, so no viewport query runs in JS. */}
+								<span className="lp-etch cmp-tbl-corner-wide">PRODUCT</span>
+								<span className="lp-etch cmp-tbl-corner-narrow">
+									CAPABILITY
+								</span>
 							</th>
-							{AXES.map((axis) => (
-								<th key={axis} scope="col" className="cmp-tbl-colhead">
+							{AXES.map((axis, i) => (
+								<th
+									key={axis}
+									scope="col"
+									className="cmp-tbl-colhead"
+									style={axisRow(i)}
+								>
 									{axis}
 								</th>
 							))}

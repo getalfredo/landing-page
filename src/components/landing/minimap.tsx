@@ -10,6 +10,25 @@
 // screen 1:1 onto the rail. Click the rail to jump, drag to scrub, click a
 // node to land at its section; node styling is written imperatively from
 // one rAF-throttled scroll handler so scrolling never re-renders React.
+//
+// #92 gives this file the whole page's navigation, not just the rail:
+//   - The nodes were 7px dots in 8px of padding, a 23px target; they are 9px
+//     in 11px now, a 31px one. And the labels no longer sit at opacity 0
+//     until a section is nearly on screen: from 1440px up they stand at a
+//     readable floor and brighten with proximity, and below that hovering or
+//     focusing anywhere on the rail reveals all nine at once.
+//     1440px is where they stop printing over the page, and it is measured,
+//     not guessed. The rail is fixed at left: 30px, so the widest label
+//     ("UNDER THE HOOD") always ends 175px in whatever the viewport; what
+//     moves is the content, whose leftmost edge is 124px in at 1280px, 159px
+//     at 1350px, 184px at 1400px and 204px at 1440px. Only the last of those
+//     clears 175px by a margin worth having.
+//   - Below 1280px the rail does not render at all, which left a 12-viewport
+//     page with no navigation on the viewport where its length hurts most.
+//     It gets one next-section control, fixed at the bottom right. Static:
+//     it never moves and never animates, so it spends none of the motion
+//     budget #85 bought. It names the section it goes to, and turns into a
+//     back-to-top once there is no section below.
 import { useEffect, useRef } from "react";
 import { ink } from "#/lib/console-tokens";
 
@@ -35,6 +54,17 @@ const PASSED = [
 	Number.parseInt(ink.paperSoft.slice(5, 7), 16),
 ];
 
+// The next-section control's target when nothing is left below.
+const TOP = { id: null, index: "00", label: "TOP" };
+
+// A section counts as still ahead while its top sits below this line, which
+// has to clear two things at once. The hero rests 67px down under the header
+// at scroll 0, and at 60px the control opened the page offering to jump to
+// the hero the reader was already looking at. A section the control has just
+// jumped to lands at 40px. Above both, and far below the shortest gap
+// between two sections on a phone (612px), so it can never skip one.
+const AHEAD_PX = 140;
+
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const lerp = (a: number[], b: number[], t: number) =>
 	`rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
@@ -46,6 +76,10 @@ export function Minimap() {
 	const tickRef = useRef<HTMLDivElement>(null);
 	const bleedRef = useRef<HTMLDivElement>(null);
 	const nodeRefs = useRef<(HTMLButtonElement | null)[]>([]);
+	const nextRef = useRef<HTMLButtonElement>(null);
+	// What the next-section control currently points at. Read by its click
+	// handler; written by the scroll handler, which must not re-render.
+	const nextTargetRef = useRef<string | null>(SECTIONS[1].id);
 
 	useEffect(() => {
 		const root = rootRef.current;
@@ -53,11 +87,44 @@ export function Minimap() {
 		if (!root || !rail) return;
 
 		const wide = window.matchMedia("(min-width: 1280px)");
+		// Where the label column clears the content column, so nine labels can
+		// stand permanently without printing over the page.
+		const roomy = window.matchMedia("(min-width: 1440px)");
 		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 		let raf = 0;
+		let nextShown = "";
+
+		// The next-section control runs below 1280px, where the rail does not,
+		// so it is updated outside the rail's width gate.
+		const updateNext = () => {
+			const btn = nextRef.current;
+			if (!btn) return;
+			const ahead = SECTIONS.find((s) => {
+				const el = document.getElementById(s.id);
+				return el ? el.getBoundingClientRect().top > AHEAD_PX : false;
+			});
+			const target = ahead ?? TOP;
+			nextTargetRef.current = target.id;
+			if (nextShown === target.index) return;
+			nextShown = target.index;
+
+			const index = btn.querySelector<HTMLElement>(".lp-next-index");
+			const label = btn.querySelector<HTMLElement>(".lp-next-label");
+			const arrow = btn.querySelector<HTMLElement>(".lp-next-arrow");
+			if (index) index.textContent = target.index;
+			if (label) label.textContent = target.label;
+			if (arrow) arrow.textContent = target.id ? "↓" : "↑";
+			btn.setAttribute(
+				"aria-label",
+				target.id
+					? `Jump to section ${target.index} ${target.label}`
+					: "Back to the top of the page",
+			);
+		};
 
 		const update = () => {
 			raf = 0;
+			updateNext();
 			if (!wide.matches) return;
 			const vh = window.innerHeight;
 			const docH = document.documentElement.scrollHeight;
@@ -96,7 +163,11 @@ export function Minimap() {
 					dot.style.boxShadow = `0 0 ${12 * I + 5 * D}px rgba(${ink.amberRgb}, ${0.7 * I})`;
 					dot.style.transform = `scale(${1 + 0.35 * I})`;
 				}
-				if (label) label.style.opacity = String(I);
+				// Wide enough to spare the room, the label stands at a readable
+				// floor and brightens with proximity; narrower, it still fades to
+				// nothing and the rail's hover reveal is what surfaces it.
+				if (label)
+					label.style.opacity = String(roomy.matches ? 0.34 + 0.66 * I : I);
 			});
 		};
 		const schedule = () => {
@@ -138,6 +209,7 @@ export function Minimap() {
 		window.addEventListener("scroll", schedule, { passive: true });
 		window.addEventListener("resize", schedule);
 		wide.addEventListener("change", schedule);
+		roomy.addEventListener("change", schedule);
 		rail.addEventListener("pointerdown", onPointerDown);
 		rail.addEventListener("pointermove", onPointerMove);
 		rail.addEventListener("pointerup", onPointerUp);
@@ -146,6 +218,7 @@ export function Minimap() {
 			window.removeEventListener("scroll", schedule);
 			window.removeEventListener("resize", schedule);
 			wide.removeEventListener("change", schedule);
+			roomy.removeEventListener("change", schedule);
 			rail.removeEventListener("pointerdown", onPointerDown);
 			rail.removeEventListener("pointermove", onPointerMove);
 			rail.removeEventListener("pointerup", onPointerUp);
@@ -153,52 +226,81 @@ export function Minimap() {
 		};
 	}, []);
 
-	const jumpTo = (id: string) => {
-		const el = document.getElementById(id);
-		if (!el) return;
+	// A null id means the top of the page, which is what the next-section
+	// control falls back to once nothing is left below.
+	const jumpTo = (id: string | null) => {
 		const reduced = window.matchMedia(
 			"(prefers-reduced-motion: reduce)",
 		).matches;
+		const behavior = reduced ? "auto" : "smooth";
+		if (id === null) {
+			window.scrollTo({ top: 0, behavior });
+			return;
+		}
+		const el = document.getElementById(id);
+		if (!el) return;
 		window.scrollTo({
 			top: el.getBoundingClientRect().top + window.scrollY - 40,
-			behavior: reduced ? "auto" : "smooth",
+			behavior,
 		});
 	};
 
 	return (
-		<nav ref={rootRef} className="lp-mm" aria-label="Page sections">
-			<div ref={railRef} className="lp-mm-rail">
-				<div ref={fillRef} className="lp-mm-fill" aria-hidden="true" />
-				<div ref={bleedRef} className="lp-mm-bleed" aria-hidden="true" />
-				<div ref={tickRef} className="lp-mm-tick" aria-hidden="true" />
-				{SECTIONS.map((s, i) => (
-					<button
-						key={s.id}
-						ref={(el) => {
-							nodeRefs.current[i] = el;
-						}}
-						type="button"
-						className="lp-mm-node"
-						style={{ top: `${(i / (SECTIONS.length - 1)) * 100}%` }}
-						aria-label={`Jump to section ${s.index} ${s.label}`}
-						onClick={(e) => {
-							// Node click wins over the rail's scrub handling.
-							e.stopPropagation();
-							jumpTo(s.id);
-						}}
-						onPointerDown={(e) => e.stopPropagation()}
-						onPointerUp={(e) => e.stopPropagation()}
-					>
-						<span className="lp-mm-dot" aria-hidden="true" />
-						<span className="lp-mm-index" aria-hidden="true">
-							{s.index}
-						</span>
-						<span className="lp-mm-label" aria-hidden="true">
-							{s.label}
-						</span>
-					</button>
-				))}
-			</div>
-		</nav>
+		<>
+			<nav ref={rootRef} className="lp-mm" aria-label="Page sections">
+				<div ref={railRef} className="lp-mm-rail">
+					<div ref={fillRef} className="lp-mm-fill" aria-hidden="true" />
+					<div ref={bleedRef} className="lp-mm-bleed" aria-hidden="true" />
+					<div ref={tickRef} className="lp-mm-tick" aria-hidden="true" />
+					{SECTIONS.map((s, i) => (
+						<button
+							key={s.id}
+							ref={(el) => {
+								nodeRefs.current[i] = el;
+							}}
+							type="button"
+							className="lp-mm-node"
+							style={{ top: `${(i / (SECTIONS.length - 1)) * 100}%` }}
+							aria-label={`Jump to section ${s.index} ${s.label}`}
+							onClick={(e) => {
+								// Node click wins over the rail's scrub handling.
+								e.stopPropagation();
+								jumpTo(s.id);
+							}}
+							onPointerDown={(e) => e.stopPropagation()}
+							onPointerUp={(e) => e.stopPropagation()}
+						>
+							<span className="lp-mm-dot" aria-hidden="true" />
+							<span className="lp-mm-index" aria-hidden="true">
+								{s.index}
+							</span>
+							<span className="lp-mm-label" aria-hidden="true">
+								{s.label}
+							</span>
+						</button>
+					))}
+				</div>
+			</nav>
+			{/* The whole of navigation below 1280px (#92). Its text is written by
+		    the same scroll handler that drives the rail, so advancing a
+		    section re-renders nothing. */}
+			<button
+				ref={nextRef}
+				type="button"
+				className="lp-next"
+				aria-label={`Jump to section ${SECTIONS[1].index} ${SECTIONS[1].label}`}
+				onClick={() => jumpTo(nextTargetRef.current)}
+			>
+				<span className="lp-next-index" aria-hidden="true">
+					{SECTIONS[1].index}
+				</span>
+				<span className="lp-next-label" aria-hidden="true">
+					{SECTIONS[1].label}
+				</span>
+				<span className="lp-next-arrow" aria-hidden="true">
+					↓
+				</span>
+			</button>
+		</>
 	);
 }

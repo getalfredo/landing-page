@@ -64,6 +64,23 @@
 	color: var(--paper);
 	border-color: rgba(var(--paper-rgb), 0.4);
 }
+/* the narrow-viewport twin of the button row (#92); CSS picks one */
+.cmp-tbl-select {
+	display: none;
+	padding: 10px 12px;
+	border: 1px solid var(--seam);
+	border-radius: 8px;
+	background: var(--panel-2);
+	color: var(--paper);
+	font-family: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
+	font-size: 12px;
+	letter-spacing: 0.12em;
+	cursor: pointer;
+}
+.cmp-tbl-select option {
+	background: var(--panel-2);
+	color: var(--paper);
+}
 .cmp-tbl-opt-on {
 	background: linear-gradient(
 		180deg,
@@ -123,6 +140,11 @@
 }
 .cmp-tbl-corner .lp-etch {
 	color: var(--paper-soft);
+}
+/* the corner names the first column, and the #92 transpose changes what
+   that column holds; the twin that does not apply is simply not rendered */
+.cmp-tbl-corner-narrow {
+	display: none;
 }
 .cmp-tbl-colhead {
 	font-family: "Space Grotesk", "Space Grotesk Fallback", sans-serif;
@@ -214,13 +236,142 @@
 	justify-content: center;
 }
 
-@media (max-width: 640px) {
+/* ============== transposed table, narrow viewports (#92) ==============
+   Below this width the same DOM lays out as a grid the other way round:
+   capabilities are the rows, Alfredo and the picked competitor the two
+   columns, so both answers to one question sit on one line and nothing
+   scrolls sideways. `display: contents` dissolves the rows the CSS layout no
+   longer wants while leaving them in the DOM, and each axis-indexed cell
+   places itself from the `--axis-row` it carries. `.cmp-tbl-row-off` is
+   deliberately absent from the `contents` list: it keeps `display: none`,
+   which is what holds the unpicked competitors out of the grid while keeping
+   their cells in the server HTML (#39 §4).
+
+   940px, because the floor under the wide layout is 910px and the number is
+   not the `min-width: 760px` declared above it. Every box here is
+   border-box, so the columns' own minimums decide: a 132px product column
+   plus seven 104px capability columns is 860px of table, and 48px of section
+   padding around it makes 910. Measured, after a first pass cut over at
+   900px and left the table overflowing its container by 9px at 901. */
+@media (max-width: 940px) {
+	.cmp-tbl-picker-opts {
+		display: none;
+	}
+	.cmp-tbl-select {
+		display: inline-block;
+	}
+	.cmp-tbl-corner-wide {
+		display: none;
+	}
+	.cmp-tbl-corner-narrow {
+		display: inline;
+	}
+
+	.cmp-tbl-table {
+		display: grid;
+		grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) minmax(0, 1fr);
+		width: 100%;
+		min-width: 0;
+	}
+	.cmp-tbl-table thead,
+	.cmp-tbl-table thead tr,
+	.cmp-tbl-table tbody,
+	.cmp-tbl-row-alf,
+	.cmp-tbl-row-on {
+		display: contents;
+	}
+
+	.cmp-tbl-corner {
+		grid-row: 1;
+		grid-column: 1;
+	}
+	.cmp-tbl-colhead {
+		grid-row: var(--axis-row);
+		grid-column: 1;
+	}
+	.cmp-tbl-row-alf .cmp-tbl-rowhead {
+		grid-row: 1;
+		grid-column: 2;
+	}
+	.cmp-tbl-row-alf .cmp-tbl-cell {
+		grid-row: var(--axis-row);
+		grid-column: 2;
+	}
+	.cmp-tbl-row-on .cmp-tbl-rowhead {
+		grid-row: 1;
+		grid-column: 3;
+	}
+	.cmp-tbl-row-on .cmp-tbl-cell {
+		grid-row: var(--axis-row);
+		grid-column: 3;
+	}
+
+	/* the sticky product column is a head row now, so it stops sticking and
+	   stops reserving a fixed width the grid is already dividing */
 	.cmp-tbl-corner,
 	.cmp-tbl-rowhead {
-		min-width: 104px;
-		max-width: 104px;
+		position: static;
+		min-width: 0;
+		max-width: none;
 	}
 	.cmp-tbl-rowhead {
+		border-right: none;
+		background: var(--panel-2);
 		font-size: 15px;
+	}
+	.cmp-tbl-corner,
+	.cmp-tbl-colhead {
+		border-right: 1px solid var(--seam);
+		max-width: none;
+	}
+	.cmp-tbl-row-alf .cmp-tbl-rowhead,
+	.cmp-tbl-row-alf .cmp-tbl-cell {
+		border-right: 1px solid var(--seam);
+	}
+	/* the Alfredo marker underlines its column instead of edging a row */
+	.cmp-tbl-row-alf .cmp-tbl-rowhead {
+		background:
+			linear-gradient(
+				rgba(var(--green-rgb), 0.12),
+				rgba(var(--green-rgb), 0.12)
+			),
+			var(--panel-2);
+		box-shadow: inset 0 2px 0 var(--green-text);
+	}
+
+	/* the last visual row is the last axis, not the last `tr` */
+	.cmp-tbl-table tbody tr:last-child th,
+	.cmp-tbl-table tbody tr:last-child td {
+		border-bottom: 1px solid var(--seam);
+	}
+	.cmp-tbl-colhead:last-child,
+	.cmp-tbl-row-alf .cmp-tbl-cell:last-child,
+	.cmp-tbl-row-on .cmp-tbl-cell:last-child {
+		border-bottom: none;
+	}
+
+	.cmp-tbl-table th,
+	.cmp-tbl-table td {
+		padding: 12px 10px;
+	}
+	.cmp-tbl-colhead {
+		font-size: 12px;
+	}
+	.cmp-tbl-q {
+		margin-top: 6px;
+		font-size: 10.5px;
+	}
+}
+
+@media (max-width: 420px) {
+	.cmp-tbl-table th,
+	.cmp-tbl-table td {
+		padding: 10px 7px;
+	}
+	.cmp-tbl-colhead {
+		font-size: 11px;
+	}
+	.cmp-tbl-rowhead {
+		font-size: 13px;
 	}
 }

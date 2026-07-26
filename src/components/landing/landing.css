@@ -1077,18 +1077,22 @@
 	transform: translate(-50%, -50%);
 	display: flex;
 	align-items: center;
-	padding: 8px;
+	/* #92: 9px inside 11px of padding gives a 31px target. At 7px inside 8px
+	   it was 23px, under what a pointer wants and well under a finger. */
+	padding: 11px;
 	border: none;
 	background: none;
 	cursor: pointer;
 }
 .lp-mm-dot {
-	width: 7px;
-	height: 7px;
+	width: 9px;
+	height: 9px;
 	border-radius: 50%;
 	border: 1px solid rgba(var(--paper-rgb), 0.25);
 }
-/* index always visible; only the label waits for active/hover */
+/* index always visible; the label stands permanently only where there is
+   room for it (#92 sets the floor from JS at ≥1440px) and otherwise waits
+   for proximity or for the rail's hover reveal below */
 .lp-mm-index,
 .lp-mm-label {
 	position: absolute;
@@ -1109,10 +1113,55 @@
 	color: var(--paper-soft);
 	opacity: 0;
 }
-/* hover peek must beat the scroll-driven inline opacity */
-.lp-mm-node:hover .lp-mm-label,
+/* hover peek must beat the scroll-driven inline opacity. #92 widens it from
+   the hovered node to the whole rail: reaching for the minimap at all is
+   what makes every section's name legible, which is the point of a map. */
+.lp-mm-rail:hover .lp-mm-label,
 .lp-mm-node:focus-visible .lp-mm-label {
 	opacity: 1 !important;
+}
+
+/* ---------- Next-section control (#92, below 1280px) ----------
+   The rail is desktop-only, which left every phone with no way to move
+   through nine sections but the scrollbar. One fixed control, bottom right,
+   naming the section it goes to and flipping to a back-to-top at the end.
+   It does not move and it does not animate: continuous motion here would
+   spend the budget #85 bought by taking the page down to one moving thing. */
+.lp-next {
+	position: fixed;
+	right: 14px;
+	bottom: 14px;
+	/* under the gallery pull-tab (60), over the page */
+	z-index: 45;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 14px;
+	border: 1px solid var(--seam);
+	border-radius: 10px;
+	background: var(--panel-2);
+	color: var(--paper-soft);
+	font-family: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
+	font-size: 10px;
+	letter-spacing: 0.24em;
+	text-transform: uppercase;
+	cursor: pointer;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+@media (min-width: 1280px) {
+	.lp-next {
+		display: none;
+	}
+}
+.lp-next-index {
+	color: var(--paper);
+	opacity: 0.55;
+}
+.lp-next-arrow {
+	font-size: 13px;
+	letter-spacing: 0;
+	color: var(--amber);
 }
 
 /* ---------- Utilities ---------- */
