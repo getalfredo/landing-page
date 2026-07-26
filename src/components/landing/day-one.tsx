@@ -154,7 +154,8 @@ export function DayOne() {
 			<SetupTaxLedger />
 			<p className="lp-body">
 				You have built all of this before, and you will build it again. Or you
-				rent it: five managed services, five bills, none of it yours.
+				rent it from five managed services and pay five bills for something you
+				do not own.
 			</p>
 			<p className="lp-payoff">
 				<strong>

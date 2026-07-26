@@ -635,7 +635,7 @@ export function HeroDemo() {
 	return (
 		<section
 			className="hd-bezel"
-			aria-label="Alfredo HQ demo — a simulated stretch of indie projects deploying and running on one dashboard"
+			aria-label="Alfredo HQ demo: a simulated stretch of indie projects deploying and running on one dashboard"
 			style={{ ...consoleCssVars, "--tod-glow": glow } as CSSProperties}
 		>
 			<div className="hd-btop" aria-hidden="true">
@@ -1023,7 +1023,7 @@ function QuietAmbient({ w }: { w: World }) {
 						</div>
 					))}
 			</div>
-			<span className="hd-spot-sub">nothing needs you — go build</span>
+			<span className="hd-spot-sub">nothing needs you, go build</span>
 		</div>
 	);
 }
@@ -1038,7 +1038,7 @@ function Spotlight({ w }: { w: World }) {
 				<span className="lp-sq lp-sq-off hd-empty-sq" />
 				<span className="hd-spot-big">No projects yet</span>
 				<span className="hd-spot-sub">
-					one deploy wires everything — analytics, email, database, auth
+					one deploy wires analytics, email, database and auth
 				</span>
 			</div>
 		);
@@ -1056,7 +1056,7 @@ function Spotlight({ w }: { w: World }) {
 				</div>
 				<span className="hd-spot-big">{nm}</span>
 				<span className="hd-spot-sub">
-					{picks.map((i) => INTEGRATIONS[i].label.toLowerCase()).join(" · ")} —
+					{picks.map((i) => INTEGRATIONS[i].label.toLowerCase()).join(" · ")},
 					wired in one step
 				</span>
 			</div>
@@ -1071,7 +1071,7 @@ function Spotlight({ w }: { w: World }) {
 				</div>
 				<span className="hd-spot-big">{nm}</span>
 				<span className="hd-spot-sub">
-					live — watched from this screen from here on
+					watched from this screen from here on
 				</span>
 			</div>
 		);
@@ -1087,7 +1087,7 @@ function Spotlight({ w }: { w: World }) {
 					{fmt(integ(VIEW_RATES["landing-page"], w.t))}
 				</span>
 				<Spark trend={w.trend} />
-				<span className="hd-spot-sub">{nm} — someone's out there reading</span>
+				<span className="hd-spot-sub">someone is out there reading {nm}</span>
 			</div>
 		);
 	}
@@ -1100,7 +1100,7 @@ function Spotlight({ w }: { w: World }) {
 				</div>
 				<span className="hd-spot-big hd-num">{fmt(w.waitlist)}</span>
 				<span className="hd-spot-sub">
-					{nm} — strangers trusting you with their email
+					strangers trusting {nm} with their email
 				</span>
 			</div>
 		);
@@ -1120,8 +1120,8 @@ function Spotlight({ w }: { w: World }) {
 				<Spark trend={w.trend} />
 				<span className="hd-spot-sub">
 					{s.kind === "viral"
-						? `${nm} — the launch tweet is everywhere`
-						: `${nm} — your post landed`}
+						? `the launch tweet for ${nm} is everywhere`
+						: `your post about ${nm} landed`}
 				</span>
 			</div>
 		);
@@ -1138,7 +1138,7 @@ function Spotlight({ w }: { w: World }) {
 				</span>
 				<Spark trend={w.trend} />
 				<span className="hd-spot-sub">
-					three projects surging — still one screen
+					three projects surging on one screen
 				</span>
 			</div>
 		);
@@ -1151,9 +1151,7 @@ function Spotlight({ w }: { w: World }) {
 					<span className="hd-tag-red">DOWN</span>
 				</div>
 				<span className="hd-spot-big">{nm} not responding</span>
-				<span className="hd-spot-sub">
-					caught in 3s — no angry DMs, no refund requests
-				</span>
+				<span className="hd-spot-sub">caught in 3s by the uptime check</span>
 			</div>
 		);
 	}
@@ -1165,7 +1163,7 @@ function Spotlight({ w }: { w: World }) {
 					<span className="hd-tag-green">RECOVERED</span>
 				</div>
 				<span className="hd-spot-big">{nm} is back</span>
-				<span className="hd-spot-sub">downtime 2s — nobody ever knew</span>
+				<span className="hd-spot-sub">downtime was 2 seconds</span>
 			</div>
 		);
 	}
@@ -1181,7 +1179,7 @@ function Spotlight({ w }: { w: World }) {
 				</div>
 				<span className="hd-spot-big">{nm} archived</span>
 				<span className="hd-spot-sub">
-					it did its job — its integrations keep running for the rest
+					its integrations keep running for the other projects
 				</span>
 			</div>
 		);
@@ -1202,9 +1200,7 @@ function Spotlight({ w }: { w: World }) {
 					</div>
 				))}
 			</div>
-			<span className="hd-spot-sub">
-				first € on your own server — MRR starts here
-			</span>
+			<span className="hd-spot-sub">the first € on your own server</span>
 		</div>
 	);
 }

@@ -8,7 +8,9 @@
 // The entry list is the page's real set-pieces after rebuild wave 2: the HQ
 // demo and intent switchboard mount live, both wiring loops and the OG
 // postcard play from their built assets. Captions are plain-English per the
-// #14 voice.
+// #14 voice; #93 rewrote two of them, which had drifted into the cadence the
+// voice rule bans (an antithesis snap on the lanes, a rule-of-three ending in
+// "one glass" on the switchboard).
 import { type ComponentType, useCallback, useEffect, useState } from "react";
 import { HeroDemo } from "#/components/landing/hero-demo";
 import { Showcase } from "#/components/landing/showcase";
@@ -57,7 +59,8 @@ const ENTRIES: GalleryEntry[] = [
 		label: "EVERY DAY AFTER · LANES",
 		short: "LANES",
 		kind: "LOOP",
-		caption: "Projects come and go. The lanes keep running.",
+		caption:
+			"The service lanes keep running while projects are added and removed.",
 		src: "/generated/wiring-lanes.mp4",
 		poster: "/generated/wiring-lanes-poster.jpg",
 		reducedSrc: "/generated/wiring-lanes-reduced-motion.jpg",
@@ -68,7 +71,7 @@ const ENTRIES: GalleryEntry[] = [
 		label: "INTENT SWITCHBOARD",
 		short: "SWITCHBOARD",
 		kind: "LIVE",
-		caption: "Four intents, every project, one glass.",
+		caption: "Four views of every project you run.",
 		Live: Showcase,
 	},
 	{

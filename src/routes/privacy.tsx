@@ -65,14 +65,13 @@ function PrivacyPage() {
 				<p>
 					<strong>The short version:</strong> this site sets no cookies, shows
 					no ads, and runs nothing that identifies you. The only personal data
-					we store is your email address - and only if you join the waitlist.
+					we store is your email address, and only if you join the waitlist.
 				</p>
 				<h2>The waitlist</h2>
 				<p>
 					If you join the waitlist, we store your email address, the time you
-					signed up, the exact consent wording you saw, and - if your visit
-					carried one - a referral source (like a <code>ref</code> or UTM
-					parameter).
+					signed up, the exact consent wording you saw, and a referral source if
+					your visit carried one (like a <code>ref</code> or UTM parameter).
 				</p>
 				<p>
 					We use this for one thing: emailing you when Alfredo launches. We
@@ -112,7 +111,7 @@ function PrivacyPage() {
 				</ul>
 				<p>
 					Because nothing is stored on your device and no profile is built,
-					there's no consent banner - there's nothing to consent to.
+					there's no consent banner, because there's nothing to consent to.
 				</p>
 				<h2>Hosting and logs</h2>
 				<p>
@@ -120,7 +119,7 @@ function PrivacyPage() {
 					keeps short-lived technical logs (IP address, time, requested URL,
 					browser) to keep things running and secure; they're rotated and
 					deleted automatically. Your IP is also used transiently, in memory
-					only, to rate-limit the waitlist form against abuse - it's never
+					only, to rate-limit the waitlist form against abuse. It is never
 					written to the database or linked to your entry.
 				</p>
 				<h2>Questions</h2>

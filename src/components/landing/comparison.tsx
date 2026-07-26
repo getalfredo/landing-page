@@ -43,6 +43,15 @@
 // and every axis-indexed cell carrying `--axis-row` so it can be placed. The
 // DOM order never changes, so the #39 §4 AEO constraint is untouched — all
 // 56 cells are still in the server HTML — and so is the semantic table.
+//
+// #93 (voice sweep): three cells on the "sees your business" axis carried a
+// bare em-dash as their qualifier, which broke the voice rule and left the
+// #41 anti-strawman guard with a hole — a cell with no qualifier states a
+// verdict without evidence. Vercel and Cloudflare now read "Traffic only" and
+// Supabase "Database only", which is what #64 recorded for all three. The
+// intro lost its "what you keep, what Alfredo adds, and when to stay"
+// rule-of-three; that triple described the /compare subpages' structure, not
+// this table's seven capability cells.
 import { type CSSProperties, useState } from "react";
 import { Waypoint } from "#/components/landing/waypoint";
 import "#/components/landing/comparison.css";
@@ -147,7 +156,7 @@ const COLUMNS: Column[] = [
 			{ s: "auto", q: "Great DX" },
 			{ s: "manual", q: "Add-ons per project" },
 			{ s: "none", q: "Own metrics only" },
-			{ s: "none", q: "—" },
+			{ s: "none", q: "Traffic only" },
 			{ s: "auto", q: "Deploy just works" },
 			{ s: "manual", q: "Scales with use" },
 		],
@@ -160,7 +169,7 @@ const COLUMNS: Column[] = [
 			{ s: "auto", q: "Workers / Pages" },
 			{ s: "manual", q: "Per-project bindings" },
 			{ s: "none", q: "Own analytics only" },
-			{ s: "none", q: "—" },
+			{ s: "none", q: "Traffic only" },
 			{ s: "auto", q: "Deploy just works" },
 			{ s: "manual", q: "Generous free tier" },
 		],
@@ -174,7 +183,7 @@ const COLUMNS: Column[] = [
 			// Supabase's real win: its bundle is provisioned for you (#64 §2.5).
 			{ s: "auto", q: "Auth, DB, storage" },
 			{ s: "none", q: "One backend" },
-			{ s: "none", q: "—" },
+			{ s: "none", q: "Database only" },
 			{ s: "manual", q: "Managed or Docker" },
 			{ s: "manual", q: "$0–599/mo" },
 		],
@@ -191,7 +200,7 @@ const HEAD = {
 	kicker: "BUT CAN'T WHAT I ALREADY USE DO THIS?",
 	h2: "You probably already use something that does a piece of this.",
 	intro:
-		"Fair question. Most of these are tools we like and use ourselves. Here is the honest version: what you keep, what Alfredo adds, and when you should stay exactly where you are.",
+		"Fair question. Most of these are tools we like and use ourselves. The table below is the honest version, including the things each of them already does for you today.",
 };
 
 /** The one place the /compare slug scheme lives, so a change is one edit.

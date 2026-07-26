@@ -35,7 +35,7 @@ const TERMS: Term[] = [
 	{
 		key: "PORTER",
 		lede: "Alfredo's worker on each of your servers.",
-		body: "One server, one porter. It deploys your projects, sets out trays, and reports back to the HQ.",
+		body: "Each server runs one porter. It deploys your projects, sets out trays, and reports back to the HQ.",
 		tech: "In the code it is the same binary, running once on every server you add.",
 	},
 	{

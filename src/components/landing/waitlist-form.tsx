@@ -193,8 +193,8 @@ export function WaitlistForm({
 				</span>
 				<span className="wf-next">
 					{state.phase === "confirmed"
-						? "You're in. Nothing more to do here. When Alfredo is ready, one email lands and the door opens."
-						: "Same spot, still saved. One email when Alfredo is ready."}
+						? "You're in. There is nothing else to do. When Alfredo is ready, you get one email."
+						: "Your spot is still saved. One email when Alfredo is ready."}
 				</span>
 			</output>
 		);

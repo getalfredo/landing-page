@@ -1,0 +1,67 @@
+// #93 guard: the machine-checkable half of the voice rule.
+//
+// The rule is "plain declarative sentences, no em-dashes, no punchy cadence,
+// no antithesis snaps, no rule-of-three rhythm, no cute nouns". Only the
+// em-dash clause can be held by a test; cadence and cute nouns need a reader,
+// and #93 swept those by hand. This holds the clause a machine can hold, on
+// the two directories #93 swept, because a single em-dash typed into new copy
+// is invisible in review and reads as machine-written on sight.
+//
+// It reads source rather than rendering, so a string that only appears in one
+// branch of a story beat is still covered — the hero demo's spotlight copy is
+// fourteen such branches, and rendering would have to drive 47.59s of loop to
+// see them all. The cost is that comments have to be stripped, and comments on
+// this page use em-dashes freely.
+//
+// Out of scope, deliberately: src/components/compare/compare-data.ts carries
+// around fifty em-dashes across the nine /compare subpages. That is the same
+// defect on a different surface and is its own ticket (#100), not a silent
+// extension of this one.
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const SRC = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const SWEPT = ["components/landing", "routes"];
+
+// An em-dash is always punctuation here. An en-dash is only a violation when
+// it stands in for one: between two numbers it is a range, which is what
+// Supabase's "$0–599/mo" price cell is, and correct.
+const DASH_AS_PUNCTUATION = /—|(?<!\d)–|–(?!\d)/;
+
+function tsxFilesUnder(dir: string): string[] {
+	return readdirSync(join(SRC, dir), { recursive: true, encoding: "utf8" })
+		.filter((f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"))
+		.map((f) => join(dir, f));
+}
+
+// Comments carry em-dashes on purpose here (they are prose for the next
+// author, not copy for the reader), so they come out before the check. The
+// line-comment pattern refuses to fire on the `//` of a URL, which would
+// otherwise swallow the rest of a line that has a real violation on it.
+function stripComments(source: string): string {
+	return source
+		.replace(/\/\*[\s\S]*?\*\//g, "")
+		.replace(/(^|[^:])\/\/[^\n]*/g, "$1");
+}
+
+describe("the voice rule", () => {
+	const files = SWEPT.flatMap(tsxFilesUnder);
+
+	it("covers every swept file, so a new section cannot slip the check", () => {
+		expect(files.length).toBeGreaterThan(10);
+		expect(files).toContain(join("components/landing", "faq.tsx"));
+		expect(files).toContain(join("routes", "privacy.tsx"));
+	});
+
+	it.each(files)("has no dash punctuation in %s", (file) => {
+		const code = stripComments(readFileSync(join(SRC, file), "utf8"));
+		const offenders = code
+			.split("\n")
+			.map((line, i) => ({ line: line.trim(), n: i + 1 }))
+			.filter((l) => DASH_AS_PUNCTUATION.test(l.line))
+			.map((l) => `${file}:${l.n}  ${l.line}`);
+		expect(offenders).toEqual([]);
+	});
+});

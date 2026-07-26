@@ -4,7 +4,11 @@
 // first open on load, clicking the open row is a no-op. The last answer links
 // the privacy page (issue-8). Copy was issue-14 verbatim until #84 rewrote the
 // open-source answer: it now names MIT and links the repo, which it could not
-// do before #83 put a licence there.
+// do before #83 put a licence there. #93 rewrote two more: the wiring answer
+// opened on "That's a journey you steer", which is a cute noun standing where
+// the answer should be, and the disappears answer opened on "Your projects
+// won't notice", which personifies them for the snap. Both now lead with the
+// fact.
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Waypoint } from "#/components/landing/waypoint";
@@ -14,10 +18,9 @@ const QA: { q: string; a: React.ReactNode }[] = [
 		q: "What exactly does Alfredo wire?",
 		a: (
 			<>
-				That's a journey you steer. Alfredo starts with Umami for analytics,
-				Postmark for email, Convex for the database, Better-Auth for auth, Creem
-				for payments, Sentry for errors, GitHub and Uptime Kuma. The lineup
-				grows from what you ask for.
+				Alfredo starts with Umami for analytics, Postmark for email, Convex for
+				the database, Better-Auth for auth, Creem for payments, Sentry for
+				errors, GitHub and Uptime Kuma. The list grows from what you ask for.
 			</>
 		),
 	},
@@ -61,8 +64,8 @@ const QA: { q: string; a: React.ReactNode }[] = [
 		q: "What if Alfredo disappears?",
 		a: (
 			<>
-				Your projects won't notice. Everything runs on your server, and the code
-				stays open source.
+				Your projects keep running. Everything is on your own server, and the
+				code stays open source.
 			</>
 		),
 	},
