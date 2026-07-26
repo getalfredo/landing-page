@@ -1,0 +1,303 @@
+/* PROTOTYPE — throwaway (wayfinder #88). Layout only; every colour, border
+   and type token is borrowed from landing.css / day-one.css so the variants
+   are judged on structure rather than on new decoration. */
+
+/* Every block below opts out of .lp-section's centering: two of the three
+   variants put prose in a column, and centered prose in a 480px column is
+   unreadable. A direct declaration beats the inherited value, so no
+   .dop-section prefix is needed. */
+
+/* ------------------------------------------------- A — ledger split ---- */
+
+/* One row rhythm shared by both columns. --dop-head is the panel's own
+   offset to its first row (its 18px padding + the toggle + the stack's 18px
+   margin); the prose column takes the same offset so bullet 1 and row 1 sit
+   on the same line, and every row after that stays aligned because both
+   lists step by --dop-row. */
+.dop-split {
+	--dop-row: 46px;
+	--dop-step: 8px;
+	--dop-head: 73px;
+	text-align: left;
+	margin: 44px auto 0;
+	max-width: 1020px;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+	gap: 40px;
+	align-items: start;
+}
+.dop-prose {
+	padding-top: var(--dop-head);
+}
+.dop-bullets {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: var(--dop-step);
+	font-size: 18px;
+	line-height: 1.4;
+	color: var(--paper-soft);
+}
+.dop-bullets li {
+	position: relative;
+	min-height: var(--dop-row);
+	display: flex;
+	align-items: center;
+	padding-left: 24px;
+}
+.dop-bullets li::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 50%;
+	width: 10px;
+	height: 1px;
+	background: var(--paper-soft);
+	opacity: 0.5;
+}
+.dop-bullets strong {
+	color: var(--paper);
+}
+.dop-p {
+	margin: 28px 0 0;
+	font-size: 18px;
+	line-height: 1.75;
+	color: var(--paper-soft);
+	text-wrap: pretty;
+}
+
+/* The panel keeps .ldg-flip's border, radius and gradient; only its interior
+   restacks. Each row now sits at the eye-height of its bullet. */
+.dop-panel {
+	margin: 0;
+	max-width: none;
+	position: sticky;
+	top: 96px;
+}
+.dop-panel-head {
+	display: flex;
+}
+.dop-stack {
+	margin: 18px 0 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: var(--dop-step);
+}
+.dop-stack-row {
+	min-height: var(--dop-row);
+	display: grid;
+	grid-template-columns: 8px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+	padding: 0 14px;
+	border: 1px solid var(--seam);
+	border-radius: 10px;
+	background: var(--display-bg);
+	transition: border-color 0.35s ease;
+}
+.dop-stack-name {
+	font-size: 10px;
+}
+
+/* SETUPS DUE reads as the panel's total, so it sits on its own footer rule
+   rather than beside the rows. */
+.dop-due {
+	margin-top: 16px;
+	padding-top: 14px;
+	border-top: 1px solid var(--seam);
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16px;
+}
+.dop-due .ldg-flip-counter-value {
+	font-size: 30px;
+}
+
+/* --------------------------------------------------- B — aligned rows -- */
+
+.dop-ledger {
+	text-align: left;
+	margin: 40px auto 0;
+	max-width: 860px;
+}
+/* Counter left, toggle right. The counter is a readout, not a footer total,
+   so it drops its footer rule and sits on the head baseline. */
+.dop-ledger-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--seam);
+}
+.dop-ledger-head .dop-due {
+	margin: 0;
+	padding: 0;
+	border-top: 0;
+	flex: 0 0 auto;
+	align-items: baseline;
+	gap: 14px;
+}
+.dop-ledger-head .ldg-flip-counter-value {
+	font-size: 40px;
+}
+.dop-ledger-rows {
+	margin: 4px 0 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+}
+.dop-ledger-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 260px;
+	align-items: center;
+	gap: 24px;
+	padding: 14px 0;
+}
+.dop-ledger-row + .dop-ledger-row {
+	border-top: 1px solid var(--seam);
+}
+.dop-ledger-prose {
+	font-size: 18px;
+	line-height: 1.6;
+	color: var(--paper-soft);
+}
+.dop-ledger-prose strong {
+	color: var(--paper);
+}
+.dop-ledger-instrument {
+	display: grid;
+	grid-template-columns: 8px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+	padding: 11px 14px;
+	border: 1px solid var(--seam);
+	border-radius: 10px;
+	background: var(--display-bg);
+}
+
+/* --------------------------------------------- C — one instrument ------ */
+
+.dop-merged {
+	text-align: left;
+	margin: 40px auto 0;
+	max-width: 720px;
+}
+.dop-merged-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+}
+.dop-merged-head .dop-due {
+	margin: 0;
+	padding: 0;
+	border-top: 0;
+	align-items: baseline;
+	gap: 12px;
+}
+.dop-merged-head .ldg-flip-counter-value {
+	font-size: 26px;
+}
+.dop-merged-rows {
+	margin: 18px 0 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.dop-merged-row {
+	display: grid;
+	grid-template-columns: 8px 96px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 14px;
+	padding: 13px 16px;
+	border: 1px solid var(--seam);
+	border-radius: 10px;
+	background: var(--display-bg);
+}
+.dop-merged-why {
+	font-size: 15px;
+	line-height: 1.4;
+	color: var(--paper-soft);
+}
+
+/* ---------------------------------------------------------- mobile ----- */
+
+@media (max-width: 860px) {
+	.dop-split {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 28px;
+	}
+	/* Stacked, there is nothing to align to, so the head offset is dead space. */
+	.dop-prose {
+		padding-top: 0;
+	}
+	.dop-panel {
+		position: static;
+	}
+	.dop-ledger-row {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 10px;
+	}
+	.dop-ledger-head {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 14px;
+	}
+	.dop-merged-row {
+		grid-template-columns: 8px minmax(0, 1fr) auto;
+		row-gap: 6px;
+	}
+	.dop-merged-why {
+		grid-column: 2 / 4;
+		font-size: 14px;
+	}
+	.dop-merged-head {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 14px;
+	}
+}
+
+/* ------------------------------------------------------- switcher ------ */
+
+.dop-switcher {
+	position: fixed;
+	bottom: 18px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 12px;
+	border-radius: 999px;
+	background: #fff;
+	color: #111;
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 12px;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+.dop-switcher button {
+	border: 0;
+	background: none;
+	font: inherit;
+	cursor: pointer;
+	padding: 0 4px;
+}
+@media (max-width: 700px) {
+	.dop-switcher {
+		left: 8px;
+		bottom: 18px;
+		transform: none;
+		font-size: 10px;
+	}
+}

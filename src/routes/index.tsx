@@ -23,6 +23,14 @@ import { Hero } from "#/components/landing/hero";
 import { KeycapCoupling } from "#/components/landing/keycap-coupling";
 import { Minimap } from "#/components/landing/minimap";
 import { Showcase } from "#/components/landing/showcase";
+// PROTOTYPE (wayfinder #88): ?dayone=split|rows|merged swaps Day one for one
+// of three takes on the two-column question, dev builds only.
+// Remove with src/components/prototype/day-one-split.tsx.
+import {
+	DayOnePass,
+	DayOneSwitcher,
+	useDayOnePass,
+} from "#/components/prototype/day-one-split";
 // PROTOTYPE (wayfinder #42): ?sim=spectacle|pain mounts the sim attract loop
 // + fullscreen playable sim, dev builds only. It carries its own copy of the
 // deleted "Every day after" section, so it stands alone now.
@@ -52,13 +60,15 @@ export const Route = createFileRoute("/")({
 function LandingPage() {
 	// PROTOTYPE (wayfinder #42): gamified sim variant state.
 	const [sim, setSim] = useSimPass();
+	// PROTOTYPE (wayfinder #88): Day one variant state.
+	const [dayOne, setDayOne, dayOneActive] = useDayOnePass();
 	return (
 		<div className="lp" style={consoleCssVars}>
 			<Header />
 			<Minimap />
 			<main>
 				<Hero />
-				<DayOne />
+				{dayOne === null ? <DayOne /> : <DayOnePass variant={dayOne} />}
 				<Showcase />
 				{/* The sim prototype used to replace "Every day after" here; with
 				    that section deleted (#84) it mounts on its own, still dev-only
@@ -83,6 +93,9 @@ function LandingPage() {
 			{/* The sim prototype keeps its bar, hidden unless ?sim= is explicitly
 			    in the URL (#42 sim → map #72). */}
 			{sim !== null && <SimSwitcher current={sim} onChange={setSim} />}
+			{/* #88: the Day one bar shows only once ?dayone= is in the URL, and
+			    stays up on the live baseline so it can be cycled back to. */}
+			{dayOneActive && <DayOneSwitcher current={dayOne} onChange={setDayOne} />}
 			{/* #52 (variant c "Hold"): waitlist submit keycap mirrors Enter. */}
 			<KeycapCoupling />
 		</div>
