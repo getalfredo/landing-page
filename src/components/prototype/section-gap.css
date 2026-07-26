@@ -1,0 +1,152 @@
+/* PROTOTYPE — throwaway (wayfinder #97). Three answers to "does anything
+   belong in the 280px between sections", drawn on the real page. Nothing here
+   adds an element to the DOM and nothing here adds copy: every take is a
+   pseudo-element on the block that already owns its boundary, so the takes can
+   be judged on the drawing alone.
+
+   Which block owns which boundary is #87's rule. A plain section draws no box,
+   so its top padding is the gap and the pseudo-element sits at top: 0 inside
+   it. A band and the nameplate draw a border, so their gap is margin-top and
+   the pseudo-element sits at a negative top, outside the border box.
+
+   Every colour is var(--seam), the hairline the page already uses for the
+   waypoint rules, the band borders and the nameplate's top edge. No take
+   introduces an ink. Remove with section-gap.tsx. */
+
+/* The hero owns no boundary (it has no top gap), and neither does anything
+   inside a section, so every rule below is scoped to the nine blocks that do:
+   eight .lp-section and the .lp-nameplate. */
+.gp .lp-section,
+.gp .lp-nameplate {
+	position: relative;
+}
+
+/* ------------------------------------------------- A — rail: the spine --- */
+
+/* One hairline down the page's center line, from the bottom of the block above
+   to the first line the block below draws. The page is already centered on
+   that axis and the map keeps two deliberate breaks in it, so a rail states
+   the axis the breaks break.
+
+   Where the rail stops differs by block, and both stops are a drawn line
+   rather than air: a band and the nameplate get a border-top, so the rail ends
+   flush against it; a plain section's first drawn line is its waypoint rule,
+   so the rail runs 8px past the padding box to meet it and the two make a T.
+   8px is half the waypoint's 15px line box, which is where the 1px rule sits
+   inside it. */
+.gp-rail .lp-section::before {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 0;
+	width: 1px;
+	height: calc(var(--section-gap) + 8px);
+	background: var(--seam);
+}
+.gp-rail .lp-section.lp-band::before,
+.gp-rail .lp-nameplate::before {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: calc(-1 * var(--section-gap));
+	width: 1px;
+	height: var(--section-gap);
+	background: var(--seam);
+}
+
+/* ------------------------------------------- B — chassis: two uprights --- */
+
+/* Two hairlines at the widest panel's edges, running the full gap so they meet
+   the panel above and the panel below flush. The bands are the only blocks
+   that draw a side edge, and they are 1080px wide, so the uprights sit 540px
+   either side of the center line and a band's own border continues them.
+
+   One pseudo-element draws both, as its left and right borders, so ::after
+   stays free. The pseudo-element is positioned against its own section, whose
+   width differs by block (1020 plain, 1080 band), so the horizontal placement
+   cannot come from the section: above 1080px it is a fixed 1080px box on the
+   center line, and below that every block is full width already, so the
+   section's own edges are the right ones. Between 1020px and 1080px a plain
+   section is 30px narrower than a band and the uprights follow the band. */
+.gp-chassis .lp-section::before,
+.gp-chassis .lp-nameplate::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	/* Same stop as the rail's: a band and the nameplate below take the
+	   uprights flush to their border-top, a plain section takes them to the
+	   level of its waypoint rule. The uprights are 540px out and the rule is
+	   280px out, so they never touch it, but they end on a drawn line's level
+	   instead of in air. */
+	height: calc(var(--section-gap) + 8px);
+	border-left: 1px solid var(--seam);
+	border-right: 1px solid var(--seam);
+	pointer-events: none;
+}
+@media (min-width: 1080px) {
+	.gp-chassis .lp-section::before,
+	.gp-chassis .lp-nameplate::before {
+		left: 50%;
+		right: auto;
+		width: 1080px;
+		margin-left: -540px;
+	}
+}
+.gp-chassis .lp-section.lp-band::before,
+.gp-chassis .lp-nameplate::before {
+	top: calc(-1 * var(--section-gap));
+	height: var(--section-gap);
+}
+
+/* --------------------------------------------- C — tight: draw nothing --- */
+
+/* The third answer the ticket allows: leave the boundaries empty and make them
+   smaller. Nothing is drawn. Only the token moves, and because #87 made it one
+   knob, the three intra-section steps follow it down at their fixed ratios.
+   200/120 is the same 5:7 ratio to the shipped 280/160, so the page tightens
+   without the desktop and the phone drifting apart. */
+.gp-tight.lp {
+	--section-gap: 200px;
+}
+@media (max-width: 640px) {
+	.gp-tight.lp {
+		--section-gap: 120px;
+	}
+}
+
+/* ------------------------------------------------------- switcher ------- */
+
+.gp-switcher {
+	position: fixed;
+	bottom: 18px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 12px;
+	border-radius: 999px;
+	background: #fff;
+	color: #111;
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 12px;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+.gp-switcher button {
+	border: 0;
+	background: none;
+	font: inherit;
+	cursor: pointer;
+	padding: 0 4px;
+}
+@media (max-width: 700px) {
+	.gp-switcher {
+		left: 8px;
+		bottom: 18px;
+		transform: none;
+		font-size: 10px;
+	}
+}

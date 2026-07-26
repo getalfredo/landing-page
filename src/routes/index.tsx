@@ -23,6 +23,15 @@ import { Hero } from "#/components/landing/hero";
 import { KeycapCoupling } from "#/components/landing/keycap-coupling";
 import { Minimap } from "#/components/landing/minimap";
 import { Showcase } from "#/components/landing/showcase";
+// PROTOTYPE (wayfinder #97): ?gap=rail|chassis|tight draws one of three answers
+// into the nine section boundaries, dev builds only. Every take is a class on
+// the page root, so no section component changes.
+// Remove with src/components/prototype/section-gap.tsx.
+import {
+	GapSwitcher,
+	gapClass,
+	useGapPass,
+} from "#/components/prototype/section-gap";
 // PROTOTYPE (wayfinder #42): ?sim=spectacle|pain mounts the sim attract loop
 // + fullscreen playable sim, dev builds only. It carries its own copy of the
 // deleted "Every day after" section, so it stands alone now.
@@ -52,8 +61,10 @@ export const Route = createFileRoute("/")({
 function LandingPage() {
 	// PROTOTYPE (wayfinder #42): gamified sim variant state.
 	const [sim, setSim] = useSimPass();
+	// PROTOTYPE (wayfinder #97): section-boundary take state.
+	const [gap, setGap, gapActive] = useGapPass();
 	return (
-		<div className="lp" style={consoleCssVars}>
+		<div className={`lp${gapClass(gap)}`} style={consoleCssVars}>
 			<Header />
 			<Minimap />
 			<main>
@@ -83,6 +94,9 @@ function LandingPage() {
 			{/* The sim prototype keeps its bar, hidden unless ?sim= is explicitly
 			    in the URL (#42 sim → map #72). */}
 			{sim !== null && <SimSwitcher current={sim} onChange={setSim} />}
+			{/* #97: the boundary switcher shows only once ?gap= is in the URL, and
+			    stays up on the empty baseline so it can be cycled back to. */}
+			{gapActive && <GapSwitcher current={gap} onChange={setGap} />}
 			{/* #52 (variant c "Hold"): waitlist submit keycap mirrors Enter. */}
 			<KeycapCoupling />
 		</div>
