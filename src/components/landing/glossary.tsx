@@ -13,6 +13,13 @@
 // Slot is unchanged: last before "Get in" (the final CTA). This is waypoint
 // `07 UNDER THE HOOD`, with the final CTA at `08 GET IN` (minimap + final-cta
 // match).
+//
+// #96 trimmed the prose. This was the only section on the page carrying a wall
+// of it (156 words, the largest single block on a phone), and it said the same
+// thing twice: the lead paragraph named Docker Compose stacks and a third
+// bullet named them again. The two lead paragraphs are now one, and the "one
+// HQ, one porter, trays" list is gone from the copy because the tree under it
+// draws exactly that.
 import { useState } from "react";
 import { Waypoint } from "#/components/landing/waypoint";
 import "#/components/landing/glossary.css";
@@ -76,7 +83,9 @@ export function Glossary() {
 			<h2 className="lp-h2">Under the hood.</h2>
 			<p className="lp-body">
 				Alfredo is one program on one server. You point it at a plain Ubuntu
-				24.04 VPS, and it runs your projects as Docker Compose stacks.
+				24.04 VPS, and it runs each project as a Docker Compose stack you can
+				read. Alfredo uses three words for the pieces of that setup, and the
+				tree below is the real shape.
 			</p>
 			<ul className="lp-body-list">
 				<li>
@@ -88,16 +97,7 @@ export function Glossary() {
 					installs your SSH keys, turns off root login, enables the firewall,
 					sets up fail2ban, and switches on automatic security updates.
 				</li>
-				<li>
-					Each project is a Docker Compose stack generated from a template, so
-					you can read the file that describes what is running.
-				</li>
 			</ul>
-			<p className="lp-body">
-				Alfredo uses three words for the pieces of that setup. The tree below is
-				the real shape: one HQ, one porter on each of your servers, and trays
-				that every project shares.
-			</p>
 			<p className="lp-etch glp-tree-hint" aria-hidden="true">
 				TAP A NODE TO READ IT
 			</p>
