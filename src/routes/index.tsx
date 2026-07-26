@@ -23,6 +23,14 @@ import { Hero } from "#/components/landing/hero";
 import { KeycapCoupling } from "#/components/landing/keycap-coupling";
 import { Minimap } from "#/components/landing/minimap";
 import { Showcase } from "#/components/landing/showcase";
+// PROTOTYPE (wayfinder #101): ?hq=tiles|trays|rail swaps the hero demo's
+// instrument block for one of three takes on the consolidation question, dev
+// builds only. Remove with src/components/prototype/hq-instruments.tsx.
+import {
+	HqInstruments,
+	HqSwitcher,
+	useHqPass,
+} from "#/components/prototype/hq-instruments";
 // PROTOTYPE (wayfinder #42): ?sim=spectacle|pain mounts the sim attract loop
 // + fullscreen playable sim, dev builds only. It carries its own copy of the
 // deleted "Every day after" section, so it stands alone now.
@@ -52,12 +60,16 @@ export const Route = createFileRoute("/")({
 function LandingPage() {
 	// PROTOTYPE (wayfinder #42): gamified sim variant state.
 	const [sim, setSim] = useSimPass();
+	// PROTOTYPE (wayfinder #101): HQ instrument take.
+	const [hq, setHq, hqActive] = useHqPass();
 	return (
 		<div className="lp" style={consoleCssVars}>
 			<Header />
 			<Minimap />
 			<main>
-				<Hero />
+				<Hero
+					tiles={hq ? (w) => <HqInstruments w={w} variant={hq} /> : undefined}
+				/>
 				<DayOne />
 				<Showcase />
 				{/* The sim prototype used to replace "Every day after" here; with
@@ -83,6 +95,9 @@ function LandingPage() {
 			{/* The sim prototype keeps its bar, hidden unless ?sim= is explicitly
 			    in the URL (#42 sim → map #72). */}
 			{sim !== null && <SimSwitcher current={sim} onChange={setSim} />}
+			{/* #101: the HQ bar shows only once ?hq= is in the URL, and stays up on
+			    the shipped baseline so it can be cycled back to. */}
+			{hqActive && <HqSwitcher current={hq} onChange={setHq} />}
 			{/* #52 (variant c "Hold"): waitlist submit keycap mirrors Enter. */}
 			<KeycapCoupling />
 		</div>

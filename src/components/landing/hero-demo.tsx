@@ -11,6 +11,11 @@
 // snapkit (slow start → viral → first revenue), then ALL QUIET, teardown,
 // empty, loop. Reduced motion gets a static composed frame mid-story; the
 // scrubber still seeks, each click a discrete jump.
+// PROTOTYPE SEAM (wayfinder #101, branch only): `tiles` lets the prototype
+// swap the instrument block without forking this file, and `__story` exposes
+// the rate tables it needs to split a reading per project. Both come out with
+// src/components/prototype/hq-instruments.tsx.
+import type { ReactNode } from "react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { consoleCssVars } from "#/components/landing/console-vars";
 import { useLocalTime } from "#/components/landing/local-time";
@@ -460,7 +465,7 @@ function spotAt(t: number): Spot {
 	return cur;
 }
 
-type World = {
+export type World = {
 	t: number;
 	projects: {
 		name: string;
@@ -597,9 +602,24 @@ const BAR_SEGS = [
 	{ from: QUIET_AT, to: TOTAL, label: "" },
 ].map((seg) => ({ ...seg, from: clockAt(seg.from), to: clockAt(seg.to) }));
 
+// PROTOTYPE SEAM (wayfinder #101, branch only) — the story tables the
+// instrument takes read to split an aggregate reading per project.
+export const __story = {
+	CH,
+	INTEGRATIONS,
+	VIEW_RATES,
+	WAITLIST_RATE,
+	PAYMENTS,
+	QUIET_AT,
+	integ,
+	integRaw,
+	rateAt,
+	fmt,
+};
+
 /* ---------------------------------------------------- the demo engine -- */
 
-export function HeroDemo() {
+export function HeroDemo({ tiles }: { tiles?: (w: World) => ReactNode }) {
 	const [now, setNow] = useState(0);
 	const origin = useRef(0);
 	// #53: the visitor's real wall clock on the bezel, and a glow multiplier
@@ -647,7 +667,7 @@ export function HeroDemo() {
 			{/* the simulated screen: pure theater, hidden from the tree */}
 			<div className="hd-glass" aria-hidden="true">
 				<div className="hd-full">
-					<Dash w={w} />
+					<Dash w={w} tiles={tiles} />
 					<div className={`hd-sheet${w.form ? " hd-sheet-in" : ""}`}>
 						{w.form && <DeployForm form={w.form} />}
 					</div>
@@ -820,7 +840,7 @@ function DeployForm({ form }: { form: NonNullable<World["form"]> }) {
 
 /* ---------------------------------------------------------- dashboard -- */
 
-function Dash({ w }: { w: World }) {
+function Dash({ w, tiles }: { w: World; tiles?: (w: World) => ReactNode }) {
 	// #47 legibility: the project card the spotlight is talking about lights
 	// a focus link, so the eye connects card ↔ story; suppressed during
 	// milestone beats and never fighting the red DOWN state.
@@ -884,47 +904,51 @@ function Dash({ w }: { w: World }) {
 			{w.milestone ? <MilestoneSpot m={w.milestone} /> : <Spotlight w={w} />}
 
 			{/* essentials: waitlist, traffic trend, MRR */}
-			<div className="hd-tiles">
-				<Tile
-					etch="WAITLIST"
-					num={fmt(w.waitlist)}
-					ripple={w.spot.kind === "signups"}
-					ping={pinged === "waitlist" ? ping : null}
-				/>
-				<div
-					className={`hd-tile${pinged === "traffic" ? " hd-tile-ping" : ""}`}
-				>
-					{pinged === "traffic" && ping && <Ping key={ping} />}
-					<span className="hd-etch">TRAFFIC</span>
-					<div className="hd-tile-row">
-						<span
-							className={`hd-tile-num${
-								pinged === "traffic" ? " hd-tile-punch" : ""
-							}`}
-						>
-							{fmt(Math.round(w.rate * 60))}/min
-						</span>
-						<span className="hd-trend">
-							{w.trend.map((r, i) => (
-								<span
-									className="hd-trend-bar"
-									// biome-ignore lint/suspicious/noArrayIndexKey: fixed-length sample strip
-									key={i}
-									style={{
-										height: `${Math.max(8, (r / Math.max(...w.trend, 1)) * 100)}%`,
-									}}
-								/>
-							))}
-						</span>
+			{tiles ? (
+				tiles(w)
+			) : (
+				<div className="hd-tiles">
+					<Tile
+						etch="WAITLIST"
+						num={fmt(w.waitlist)}
+						ripple={w.spot.kind === "signups"}
+						ping={pinged === "waitlist" ? ping : null}
+					/>
+					<div
+						className={`hd-tile${pinged === "traffic" ? " hd-tile-ping" : ""}`}
+					>
+						{pinged === "traffic" && ping && <Ping key={ping} />}
+						<span className="hd-etch">TRAFFIC</span>
+						<div className="hd-tile-row">
+							<span
+								className={`hd-tile-num${
+									pinged === "traffic" ? " hd-tile-punch" : ""
+								}`}
+							>
+								{fmt(Math.round(w.rate * 60))}/min
+							</span>
+							<span className="hd-trend">
+								{w.trend.map((r, i) => (
+									<span
+										className="hd-trend-bar"
+										// biome-ignore lint/suspicious/noArrayIndexKey: fixed-length sample strip
+										key={i}
+										style={{
+											height: `${Math.max(8, (r / Math.max(...w.trend, 1)) * 100)}%`,
+										}}
+									/>
+								))}
+							</span>
+						</div>
 					</div>
+					<Tile
+						etch="MRR"
+						num={`€ ${fmt(w.mrr)}`}
+						ripple={w.spot.kind === "payments" && w.toasts.length > 0}
+						ping={pinged === "mrr" ? ping : null}
+					/>
 				</div>
-				<Tile
-					etch="MRR"
-					num={`€ ${fmt(w.mrr)}`}
-					ripple={w.spot.kind === "payments" && w.toasts.length > 0}
-					ping={pinged === "mrr" ? ping : null}
-				/>
-			</div>
+			)}
 		</div>
 	);
 }
