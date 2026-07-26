@@ -1,5 +1,5 @@
-/* Setup-tax ledger strip (wayfinder #54, variant c "Flip strip") inside Day
-   one. Consumes the shared console tokens (var(--…) set on the .lp root).
+/* Setup-tax ledger (wayfinder #89, shape chosen in #88) inside Day one.
+   Consumes the shared console tokens (var(--…) set on the .lp root).
    The AGAIN side dims (paper-soft); the WIRED side lights (phosphor green +
    glow) — the same LIVE-vs-SIMULATED energy contrast the #50 rule locked. */
 
@@ -7,27 +7,60 @@
 	color: var(--paper-soft);
 	opacity: 0.55;
 }
-.ldg-etch-green {
+.ldg-wired {
 	color: var(--green-text);
 	text-shadow: 0 0 10px var(--green-glow);
 }
 
-.ldg-flip {
+/* The panel. .lp-section centers its children; a table of prose rows has to
+   opt out, so the ledger sets its own left alignment and centers as a block.
+   44px is the gap this panel has always carried below the lead line. */
+.ldg-ledger {
 	margin: 44px auto 0;
-	max-width: 760px;
+	max-width: 860px;
+	text-align: left;
 	border: 1px solid var(--seam);
 	border-radius: 14px;
 	background: linear-gradient(180deg, var(--panel) 0%, var(--surface) 100%);
 	padding: 18px 22px 22px;
 }
+
+/* Counter left, toggle right, on the rule the rows hang from. SETUPS DUE is a
+   readout leading the panel, not a total trailing it: it is the number the
+   section is about, and it is the first thing to move on the click. */
+.ldg-ledger-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--seam);
+}
+.ldg-due {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: baseline;
+	gap: 14px;
+}
+.ldg-due-label {
+	font-size: 9px;
+	opacity: 0.75;
+}
+.ldg-due-value {
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 40px;
+	line-height: 1;
+	color: var(--paper-soft);
+	font-variant-numeric: tabular-nums;
+}
+.ldg-due-clear {
+	color: var(--green-text);
+	text-shadow: 0 0 16px var(--green-glow);
+}
+
 /* #85 removed the auto-switch, so the progress bar that counted down to it is
    gone too and the head carries the toggle alone. */
-.ldg-flip-head {
-	display: inline-flex;
-	flex-direction: column;
-	gap: 8px;
-}
-.ldg-flip-toggle {
+.ldg-toggle {
 	/* fieldset reset */
 	margin: 0;
 	padding: 0;
@@ -37,7 +70,7 @@
 	border-radius: 999px;
 	overflow: hidden;
 }
-.ldg-flip-cap {
+.ldg-cap {
 	appearance: none;
 	border: 0;
 	background: transparent;
@@ -48,81 +81,96 @@
 		background 0.25s ease,
 		color 0.25s ease;
 }
-.ldg-flip-cap[aria-pressed="true"] {
+.ldg-cap[aria-pressed="true"] {
 	background: rgba(var(--paper-rgb), 0.08);
 	color: var(--paper);
 }
-.ldg-flip-row {
-	margin-top: 18px;
-	display: flex;
-	align-items: stretch;
-	gap: 22px;
-	flex-wrap: wrap;
-	justify-content: center;
+/* WITH ALFREDO while the ledger rests on the setup cost: the click is what
+   demonstrates the payoff, so the unpressed cap reads as an offer rather than
+   as the dim half of a segmented control. Static affordance, no motion (#85). */
+.ldg-cap-invite {
+	color: var(--paper);
+	box-shadow: inset 0 0 0 1px rgba(var(--led-rgb), 0.35);
 }
-.ldg-flip-slots {
-	list-style: none;
-	margin: 0;
+.ldg-cap-invite:hover {
+	background: rgba(var(--led-rgb), 0.08);
+}
+
+.ldg-rows {
+	margin: 4px 0 0;
 	padding: 0;
-	flex: 1;
-	min-width: 0;
-	display: flex;
-	gap: 10px;
-	flex-wrap: wrap;
-	justify-content: center;
-}
-.ldg-flip-slot {
-	flex: 1;
-	min-width: 96px;
+	list-style: none;
 	display: flex;
 	flex-direction: column;
+}
+/* One row per thing: the prose bullet is the left cell, its instrument the
+   right. There is no separate bullet list above — the correspondence is the
+   row, so nothing has to be aligned by eye (#88). */
+.ldg-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 260px;
 	align-items: center;
-	gap: 7px;
-	padding: 13px 8px 12px;
+	gap: 24px;
+	padding: 14px 0;
+}
+.ldg-row + .ldg-row {
+	border-top: 1px solid var(--seam);
+}
+.ldg-row-prose {
+	font-size: 18px;
+	line-height: 1.6;
+	color: var(--paper-soft);
+}
+.ldg-row-prose strong {
+	color: var(--paper);
+}
+.ldg-row-instrument {
+	display: grid;
+	grid-template-columns: 8px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+	padding: 11px 14px;
 	border: 1px solid var(--seam);
 	border-radius: 10px;
 	background: var(--display-bg);
 	transition: border-color 0.35s ease;
 }
-.ldg-flip-slot-wired {
+.ldg-row-instrument-wired {
 	border-color: rgba(var(--led-rgb), 0.4);
 }
 /* slot state is the shared square chip (.lp-sq, #76/#77): up when wired,
    off otherwise — this class only eases the flip between the two */
-.ldg-flip-sq {
+.ldg-row-sq {
 	transition: background 0.35s ease;
 }
-.ldg-flip-name {
-	font-size: 9px;
+.ldg-row-name {
+	font-size: 10px;
 	color: var(--paper);
 }
-.ldg-flip-counter {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
-	padding: 0 26px;
-	border-left: 1px solid var(--seam);
-}
-.ldg-flip-counter-label {
-	font-size: 9px;
-	opacity: 0.75;
-}
-.ldg-flip-counter-value {
-	font-family: "IBM Plex Mono", monospace;
-	font-size: 34px;
-	line-height: 1;
-	color: var(--paper-soft);
-	font-variant-numeric: tabular-nums;
-}
-.ldg-flip-counter-zero {
-	color: var(--green-text);
-	text-shadow: 0 0 16px var(--green-glow);
-}
-@media (max-width: 640px) {
-	.ldg-flip-counter {
-		border-left: 0;
-		padding: 6px 0 0;
+
+/* Below this the 260px instrument column starves the prose, so the row stacks
+   and each instrument sits under its own line. The head stacks with it. */
+@media (max-width: 720px) {
+	.ldg-ledger {
+		padding: 16px 16px 18px;
+	}
+	.ldg-ledger-head {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 14px;
+	}
+	.ldg-due-value {
+		font-size: 34px;
+	}
+	.ldg-toggle {
+		align-self: stretch;
+	}
+	.ldg-cap {
+		flex: 1;
+		padding: 8px 10px;
+	}
+	.ldg-row {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 10px;
 	}
 }

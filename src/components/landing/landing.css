@@ -314,9 +314,10 @@
 	color: var(--paper-soft);
 	text-wrap: pretty;
 }
-/* Bullet form of the body copy (day-one setup-tax list): left-aligned block
-   centered by its own width. Markers are neutral paper-soft dashes (signal
-   pass, #78) — structure carries no status color and no glow. */
+/* Bullet form of the body copy: left-aligned block centered by its own width.
+   Markers are neutral paper-soft dashes (signal pass, #78) — structure carries
+   no status color and no glow. #89 folded the day-one setup-tax bullets into
+   the ledger rows, so Under the hood is the only caller left. */
 .lp-body-list {
 	margin: 24px auto 0;
 	padding: 0;
