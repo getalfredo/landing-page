@@ -39,15 +39,18 @@ export function FounderNote() {
 					<p className="lp-body lp-founder-body">
 						I've shipped a lot of side projects. Every one made me set up the
 						same boilerplate before the fun part could start, and every one left
-						me another set of dashboards to check. Alfredo is me refusing to do
-						that ever again. It runs on my server and watches my projects, and I
-						want it to do the same for yours.
+						me another set of dashboards to check.
+					</p>
+					<p className="lp-body lp-founder-body">
+						<span className="lp-accent">Alfredo</span> is me refusing to do that
+						ever again. It runs on my server and watches my projects, and I want
+						it to do the same for yours.
 					</p>
 				</blockquote>
 				<figcaption className="lp-founder-sig">
-					<span className="lp-founder-name">Alper Ortac</span>
+					<span className="lp-founder-name">- Alper Ortac</span>
 					<a className="lp-link" href="https://alperortac.com">
-						alperortac.com
+						Website
 					</a>
 					<a className="lp-link" href="https://x.com/alperortac">
 						@alperortac

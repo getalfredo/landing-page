@@ -16,7 +16,9 @@ afterEach(cleanup);
 describe("the founder note", () => {
 	it("signs with two real destinations", () => {
 		render(<FounderNote />);
-		expect(screen.getByRole("link", { name: "alperortac.com" })).toHaveProperty(
+		// The first link's text is a label rather than its domain now; what
+		// this guard is about is where it goes, not what it reads.
+		expect(screen.getByRole("link", { name: "Website" })).toHaveProperty(
 			"href",
 			"https://alperortac.com/",
 		);
@@ -36,9 +38,10 @@ describe("the founder note", () => {
 	});
 
 	it("keeps the one sanctioned voice-rule exception verbatim", () => {
-		render(<FounderNote />);
-		expect(
-			screen.getByText(/Alfredo is me refusing to do that ever again\./),
-		).toBeTruthy();
+		const { container } = render(<FounderNote />);
+		// The sentence opens on an accented <span> and so no longer sits in one
+		// text node; read the rendered text instead of querying for a node.
+		const text = (container.textContent ?? "").replace(/\s+/g, " ");
+		expect(text).toContain("Alfredo is me refusing to do that ever again.");
 	});
 });

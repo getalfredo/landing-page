@@ -21,8 +21,7 @@ export function FinalCta() {
 			</p>
 			<h2 className="lp-h2">Join the first 100.</h2>
 			<p className="lp-sub">
-				Alfredo is free and MIT-licensed, and runs on your own server. The first
-				100 get in before public launch.
+				Alfredo is free, MIT-licensed and runs on your own server.
 			</p>
 			<div className="lp-hero-cta">
 				<WaitlistForm source="final-cta" trackCta />

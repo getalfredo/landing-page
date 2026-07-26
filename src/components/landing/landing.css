@@ -456,6 +456,7 @@
    keeps only its scale and colour. */
 .lp-founder-body {
 	margin: 0;
+	margin-bottom: 1em;
 	max-width: none;
 }
 .lp-founder-sig {
@@ -578,7 +579,7 @@
 	}
 }
 .lp-link {
-	color: var(--green-text);
+	color: var(--amber);
 	text-decoration: underline;
 	text-underline-offset: 3px;
 }
@@ -765,8 +766,7 @@
 }
 .wf-consent {
 	margin: 0;
-	font-family: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
-	font-size: 11.5px;
+	font-size: 13px;
 	letter-spacing: 0.05em;
 	color: var(--paper-soft);
 }

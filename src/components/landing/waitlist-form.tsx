@@ -17,7 +17,7 @@ import {
 	trackWaitlistSignup,
 } from "#/lib/analytics";
 
-const CONSENT_TEXT = "One email when Alfredo is ready. Nothing else.";
+const CONSENT_TEXT = "One email when Alfredo is ready.";
 
 // The API answers duplicates with the identical 201 by design (issue-4: no
 // list-membership leakage), so the already-aboard state is detected here:
@@ -215,6 +215,7 @@ export function WaitlistForm({
 			method="post"
 			onSubmit={submit}
 		>
+			<p className="wf-consent">The first 100 get in before public launch.</p>
 			<div className="wf-row">
 				<label className="wf-slot">
 					<span className="lp-etch wf-slot-label">
