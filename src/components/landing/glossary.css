@@ -202,10 +202,47 @@
 	color: #fff;
 }
 
+/* The full-size tree is 942px wide, so it owns the page only from 941px up.
+   Below that the tray node takes its small form: TRAY over its integration
+   name instead of beside it, which is what buys the two porters room to stay
+   side by side (#99). A horizontal tray node cannot fit this band at any type
+   size — five of them plus their column padding have to divide 457px of
+   content width at 641px, and TRAY beside ANALYTICS does not set that short.
+   The row measures 491px here, against 545px of content width at its
+   narrowest. */
+@media (max-width: 940px) {
+	.glp-porter-col {
+		padding: 30px 12px 0;
+	}
+	.glp-tray-col {
+		padding: 24px 4px 0;
+	}
+	/* stack TRAY over its integration name */
+	.glp-tnode-tray {
+		flex-direction: column;
+		gap: 3px;
+		align-items: center;
+		padding: 9px 10px;
+		min-width: 0;
+	}
+	.glp-tnode-tray .glp-tnode-face {
+		font-size: 11px;
+	}
+	.glp-tnode-tray .glp-tnode-sub {
+		font-size: 8.5px;
+		letter-spacing: 0.06em;
+	}
+	.glp-tnode-porter {
+		padding: 11px 16px;
+	}
+}
+
 @media (max-width: 640px) {
-	/* the two porters can't sit side by side at phone width — stack them
-	   into a vertical spine (HQ -> porter 01 + its trays -> porter 02 + its
-	   trays) so nothing overflows the viewport. */
+	/* even the small tray node cannot hold the pair at phone width — stack the
+	   porters into a vertical spine (HQ -> porter 01 + its trays -> porter 02 +
+	   its trays) so nothing overflows the viewport. The pair itself fits down
+	   to about 531px; the stack starts here because this is where the section's
+	   own padding drops and the phone form takes over. */
 	.glp-porter-row {
 		flex-direction: column;
 		align-items: center;
@@ -220,22 +257,7 @@
 	.glp-tray-col {
 		padding: 24px 3px 0;
 	}
-	/* stack TRAY over its integration name so three fit one phone row */
 	.glp-tnode-tray {
-		flex-direction: column;
-		gap: 3px;
-		align-items: center;
 		padding: 9px 8px;
-		min-width: 0;
-	}
-	.glp-tnode-tray .glp-tnode-face {
-		font-size: 11px;
-	}
-	.glp-tnode-tray .glp-tnode-sub {
-		font-size: 8.5px;
-		letter-spacing: 0.06em;
-	}
-	.glp-tnode-porter {
-		padding: 11px 16px;
 	}
 }
