@@ -23,6 +23,15 @@ import { Hero } from "#/components/landing/hero";
 import { KeycapCoupling } from "#/components/landing/keycap-coupling";
 import { Minimap } from "#/components/landing/minimap";
 import { Showcase } from "#/components/landing/showcase";
+// PROTOTYPE (wayfinder #99): ?porter=spine|compact|fans lays the Under the
+// hood porter row out three ways between 641px and 940px, dev builds only.
+// Every take is a class on the page root, so the glossary does not change.
+// Remove with src/components/prototype/porter-band.tsx.
+import {
+	PorterSwitcher,
+	porterClass,
+	usePorterPass,
+} from "#/components/prototype/porter-band";
 // PROTOTYPE (wayfinder #42): ?sim=spectacle|pain mounts the sim attract loop
 // + fullscreen playable sim, dev builds only. It carries its own copy of the
 // deleted "Every day after" section, so it stands alone now.
@@ -52,8 +61,10 @@ export const Route = createFileRoute("/")({
 function LandingPage() {
 	// PROTOTYPE (wayfinder #42): gamified sim variant state.
 	const [sim, setSim] = useSimPass();
+	// PROTOTYPE (wayfinder #99): porter-row take state.
+	const [porter, setPorter, porterActive] = usePorterPass();
 	return (
-		<div className="lp" style={consoleCssVars}>
+		<div className={`lp${porterClass(porter)}`} style={consoleCssVars}>
 			<Header />
 			<Minimap />
 			<main>
@@ -83,6 +94,9 @@ function LandingPage() {
 			{/* The sim prototype keeps its bar, hidden unless ?sim= is explicitly
 			    in the URL (#42 sim → map #72). */}
 			{sim !== null && <SimSwitcher current={sim} onChange={setSim} />}
+			{/* #99: the porter switcher shows only once ?porter= is in the URL, and
+			    stays up on the clipped baseline so it can be cycled back to. */}
+			{porterActive && <PorterSwitcher current={porter} onChange={setPorter} />}
 			{/* #52 (variant c "Hold"): waitlist submit keycap mirrors Enter. */}
 			<KeycapCoupling />
 		</div>

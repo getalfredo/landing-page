@@ -1,0 +1,139 @@
+/* PROTOTYPE — throwaway (wayfinder #99). Three answers to "where should the
+   942px porter row go between 641px and 941px", drawn on the real page.
+
+   Every rule below sits inside the same media query, 641px to 940px. Below
+   641px the shipped phone rule in glossary.css already stacks the row, and
+   above 940px the row fits, so a take that reached either width would be
+   answering a question nobody asked.
+
+   No take adds an element, adds copy, or changes what a node says. Each one
+   gives up exactly one thing the desktop drawing has, and the three give up
+   different things: the pair, the node size, the fan direction.
+
+   Every colour is var(--seam), the hairline the tree already draws its
+   connectors in. No take introduces an ink. Remove with porter-band.tsx. */
+
+@media (min-width: 641px) and (max-width: 940px) {
+	/* ------------------------------------------ spine — porters stacked --- */
+
+	/* The phone form promoted, and nothing else changed. The two porters run
+	   down one vertical spine and the horizontal bus goes, because a bus that
+	   joins one column to nothing is a stub.
+
+	   The tray nodes keep their desktop size here, which the phone rule cannot
+	   afford: a stacked fan of three full-size trays is 517px, and the band
+	   has 545px of content width at its narrowest. So this take is not "the
+	   phone layout up to 940px" — it is the phone's stacking with the
+	   desktop's type. */
+	.pb-spine .glp-porter-row {
+		flex-direction: column;
+		align-items: center;
+		gap: 0;
+	}
+	.pb-spine .glp-porter-col {
+		padding: 28px 0 0;
+	}
+	.pb-spine .glp-porter-col::after {
+		display: none;
+	}
+
+	/* -------------------------------------- compact — small tray nodes --- */
+
+	/* The porters stay side by side and the tray nodes take the phone form
+	   instead: TRAY over its integration name, smaller type, tighter padding.
+	   The row measures 491px, so it fits the whole band with room over.
+
+	   A horizontal tray node cannot fit here at any type size. Five of them
+	   plus their column padding have to divide 457px of content width at
+	   641px, which is 91px each, and the word TRAY beside ANALYTICS does not
+	   set that short. Stacking the two words is what buys the pair.
+
+	   One consequence to look at: the porter node is now wider than its own
+	   tray fan, so each column's width is set by the porter rather than by
+	   what hangs under it. */
+	.pb-compact .glp-tnode-tray {
+		flex-direction: column;
+		gap: 3px;
+		align-items: center;
+		padding: 9px 10px;
+	}
+	.pb-compact .glp-tnode-tray .glp-tnode-face {
+		font-size: 11px;
+	}
+	.pb-compact .glp-tnode-tray .glp-tnode-sub {
+		font-size: 8.5px;
+		letter-spacing: 0.06em;
+	}
+	.pb-compact .glp-tray-col {
+		padding: 24px 4px 0;
+	}
+	.pb-compact .glp-porter-col {
+		padding: 30px 12px 0;
+	}
+	.pb-compact .glp-tnode-porter {
+		padding: 11px 16px;
+	}
+
+	/* ------------------------------------ fans — trays hang vertically --- */
+
+	/* The porters stay side by side at full node size, and each porter's tray
+	   fan turns 90 degrees: the trays hang under their porter as a vertical
+	   list instead of fanning across it.
+
+	   The connector is the one the tree already draws. Each tray column keeps
+	   its ::before stub, which now joins the tray above to the tray below, so
+	   the fan becomes a spine of the same kind the porters hang from. The
+	   half-bus ::after goes, because there is no horizontal bus left to halve.
+
+	   Column width is now the porter node's 234px rather than the fan's, so
+	   the two columns are 468px and the row needs its side padding cut from
+	   22px to 12px to clear 545px at 641px. */
+	.pb-fans .glp-tray-row {
+		flex-direction: column;
+		align-items: center;
+	}
+	.pb-fans .glp-tray-col {
+		padding: 22px 0 0;
+	}
+	.pb-fans .glp-tray-col::after {
+		display: none;
+	}
+	.pb-fans .glp-porter-col {
+		padding: 30px 12px 0;
+	}
+}
+
+/* ------------------------------------------------------- switcher ------- */
+
+.pb-switcher {
+	position: fixed;
+	bottom: 18px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 12px;
+	border-radius: 999px;
+	background: #fff;
+	color: #111;
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 12px;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+.pb-switcher button {
+	border: 0;
+	background: none;
+	font: inherit;
+	cursor: pointer;
+	padding: 0 4px;
+}
+@media (max-width: 700px) {
+	.pb-switcher {
+		left: 8px;
+		bottom: 18px;
+		transform: none;
+		font-size: 10px;
+	}
+}
