@@ -23,6 +23,16 @@ import { Hero } from "#/components/landing/hero";
 import { KeycapCoupling } from "#/components/landing/keycap-coupling";
 import { Minimap } from "#/components/landing/minimap";
 import { Showcase } from "#/components/landing/showcase";
+// PROTOTYPE (wayfinder #103): ?sheet=lift|reserve|rail mounts #101's five
+// instruments and one of three answers to the sheet covering them, dev builds
+// only. ?sheet=live mounts the row with the sheet unchanged, which is the
+// baseline. Remove with src/components/prototype/sheet-clearance.tsx.
+import {
+	SheetRow,
+	SheetSwitcher,
+	sheetClass,
+	useSheetPass,
+} from "#/components/prototype/sheet-clearance";
 // PROTOTYPE (wayfinder #42): ?sim=spectacle|pain mounts the sim attract loop
 // + fullscreen playable sim, dev builds only. It carries its own copy of the
 // deleted "Every day after" section, so it stands alone now.
@@ -52,12 +62,19 @@ export const Route = createFileRoute("/")({
 function LandingPage() {
 	// PROTOTYPE (wayfinder #42): gamified sim variant state.
 	const [sim, setSim] = useSimPass();
+	// PROTOTYPE (wayfinder #103): sheet-clearance take. The row mounts for the
+	// baseline too, since the collision only exists once the instruments are
+	// five (#101).
+	const [sheet, setSheet, sheetActive] = useSheetPass();
 	return (
 		<div className="lp" style={consoleCssVars}>
 			<Header />
 			<Minimap />
 			<main>
-				<Hero />
+				<Hero
+					tiles={sheetActive ? (w) => <SheetRow w={w} /> : undefined}
+					glassClass={sheet ? sheetClass(sheet) : undefined}
+				/>
 				<DayOne />
 				<Showcase />
 				{/* The sim prototype used to replace "Every day after" here; with
@@ -83,6 +100,9 @@ function LandingPage() {
 			{/* The sim prototype keeps its bar, hidden unless ?sim= is explicitly
 			    in the URL (#42 sim → map #72). */}
 			{sim !== null && <SimSwitcher current={sim} onChange={setSim} />}
+			{/* #103: the sheet bar shows only once ?sheet= is in the URL, and stays
+			    up on the baseline so it can be cycled back to. */}
+			{sheetActive && <SheetSwitcher current={sheet} onChange={setSheet} />}
 			{/* #52 (variant c "Hold"): waitlist submit keycap mirrors Enter. */}
 			<KeycapCoupling />
 		</div>

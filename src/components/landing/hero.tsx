@@ -2,11 +2,21 @@
 // product word (#16), sub, the ambient HQ demo (#26/#46/#47 fold-in, #71),
 // the #68 contrast etch and waitlist mount #1. The header's scroll button
 // targets #waitlist.
+import type { ReactNode } from "react";
 import { CyclingWord } from "#/components/landing/cycling-word";
-import { HeroDemo } from "#/components/landing/hero-demo";
+import { HeroDemo, type World } from "#/components/landing/hero-demo";
 import { WaitlistForm } from "#/components/landing/waitlist-form";
 
-export function Hero() {
+// PROTOTYPE SEAM (wayfinder #101/#103, branch only): `tiles` forwards the
+// instrument-block override down to the demo, `glassClass` the sheet take.
+// Both come out with the prototypes.
+export function Hero({
+	tiles,
+	glassClass,
+}: {
+	tiles?: (w: World) => ReactNode;
+	glassClass?: string;
+}) {
 	return (
 		<section className="lp-hero" id="wp-hero">
 			<h1 className="lp-h1">
@@ -24,7 +34,7 @@ export function Hero() {
 				<WaitlistForm source="hero" />
 			</div>
 			<div className="mt-16 lg:mt-32">
-				<HeroDemo />
+				<HeroDemo tiles={tiles} glassClass={glassClass} />
 			</div>
 			{/* #68: the sprawl contrast as an inert caption scoring the demo,
 			    page-level typography outside the bezel */}

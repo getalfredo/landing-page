@@ -1,0 +1,139 @@
+/* PROTOTYPE — throwaway (wayfinder #103). Three takes on the sheet-over-row
+   collision. Everything is scoped under .hds-* on the glass, and every take
+   mounts #101's `trays` row unchanged, so the only variable is geometry.
+   Remove with sheet-clearance.tsx.
+
+   The shipped rules the takes are written against, read out of hero-demo.css
+   rather than assumed:
+     - desktop: the sheet is inset 14px from the glass and is 316px wide, so
+       its left edge stands 330px in from the glass's right edge;
+     - phone (max-width 640): the sheet is a bottom sheet, full width and up to
+       78% of the glass tall, so it covers the whole row rather than a third;
+     - .hd-dash pads 16px and gaps 12px.
+   `--hds-rowtop` / `--hds-rowbot` are published by SheetRow, because the row
+   is 106px tall at 1440 and 185px at 390 and it stands in a different place in
+   each take. A literal would be wrong somewhere. */
+
+.hds-row {
+	flex-shrink: 0;
+	min-width: 0;
+}
+
+/* ===================================== A — the sheet stops above the row === */
+/* The row is untouched: five instruments, full width, never covered at any
+   moment of the loop. The sheet pays, and the same rule serves both widths
+   because both anchor the sheet to the glass floor. */
+
+.hds-lift .hd-sheet {
+	bottom: calc(100% - var(--hds-rowtop, 437px) + 12px);
+}
+
+/* ============================= B — the row keeps out of the sheet's zone === */
+/* Nothing moves when the sheet opens, because the row was never under it. On
+   the desktop the price is width, paid for the whole loop rather than for the
+   36% of it the sheet is open. */
+
+.hds-reserve .hds-row {
+	padding-right: 322px;
+}
+
+/* ==================================== C — the instruments beside the sheet === */
+/* The row stops being a row. Five instruments stack in a left rail, so the
+   sheet covers story text and nothing else. The spotlight pays the width. */
+
+.hds-rail .hd-dash {
+	display: grid;
+	grid-template-columns: 208px 1fr;
+	grid-template-rows: auto minmax(0, 1fr);
+}
+.hds-rail .hd-toprow {
+	grid-column: 1 / -1;
+}
+.hds-rail .hds-row {
+	grid-column: 1;
+	grid-row: 2;
+	min-height: 0;
+}
+.hds-rail .hd-spot {
+	grid-column: 2;
+	grid-row: 2;
+}
+.hds-rail .hqi-trays {
+	grid-template-columns: 1fr;
+	grid-auto-rows: 1fr;
+	gap: 6px;
+	height: 100%;
+}
+.hds-rail .hqi-tray-0 {
+	grid-column: span 1;
+}
+.hds-rail .hqi-tray {
+	padding: 6px 10px;
+	gap: 2px;
+	justify-content: center;
+}
+.hds-rail .hqi-trend {
+	height: 16px;
+}
+
+/* ------------------------------------------------------------- phone ---- */
+/* Below 640px the sheet is a bottom sheet at 78% height, so it covers the
+   whole row rather than a third of it, and every take has to take height off
+   the sheet. That is the finding this media block carries: on a phone there is
+   no answer that costs the sheet nothing. */
+
+@media (max-width: 640px) {
+	/* A: the bottom sheet grows upward from its bottom edge, so raising that
+	   edge is not enough on its own — the 78% cap has to come down with it or
+	   the sheet leaves the glass through the top. */
+	.hds-lift .hd-sheet {
+		max-height: calc(var(--hds-rowtop, 437px) - 22px);
+	}
+
+	/* B: there is no width to reserve on a phone, so the row reserves in the
+	   other axis and stands under the project cards, and the sheet stops below
+	   it. */
+	/* the row leads the glass rather than sitting under the project cards: the
+	   cards are 174px on a phone, and leaving them above the row costs the
+	   sheet the same 174px, which is the difference between a deploy form with
+	   its button and one clipped at the third integration. */
+	.hds-reserve .hds-row {
+		padding-right: 0;
+		order: -2;
+	}
+	.hds-reserve .hd-toprow {
+		order: -1;
+	}
+	.hds-reserve .hd-sheet {
+		max-height: calc(100% - var(--hds-rowbot, 289px) - 12px);
+	}
+
+	/* C: a 124px rail leaves the spotlight 124px and the deploy form 132px,
+	   both unreadable, so the rail lies down on a phone and takes B's shape.
+	   This is the take's own report: the rail has no phone form. */
+	.hds-rail .hd-dash {
+		display: flex;
+	}
+	.hds-rail .hds-row {
+		order: -2;
+	}
+	.hds-rail .hd-toprow {
+		order: -1;
+	}
+	.hds-rail .hqi-trays {
+		grid-template-columns: repeat(4, 1fr);
+		grid-auto-rows: auto;
+		gap: 8px;
+		height: auto;
+	}
+	.hds-rail .hqi-tray-0 {
+		grid-column: span 4;
+	}
+	.hds-rail .hqi-tray {
+		padding: 8px 11px;
+		gap: 4px;
+	}
+	.hds-rail .hd-sheet {
+		max-height: calc(100% - var(--hds-rowbot, 289px) - 12px);
+	}
+}

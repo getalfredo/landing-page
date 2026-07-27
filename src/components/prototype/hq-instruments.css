@@ -1,0 +1,317 @@
+/* PROTOTYPE — throwaway (wayfinder #101). Styles for the three takes on the
+   HQ glass's instrument block. Everything is scoped under .hqi-* and reads the
+   bezel's own tokens, so no palette literal is declared here. Remove with
+   hq-instruments.tsx. */
+
+/* ------------------------------------------------------------- shared --- */
+
+.hqi-num {
+	font-size: 18px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	font-variant-numeric: tabular-nums;
+}
+/* unlit ink, the #91 convention: a dash stands at the shape of the value */
+.hqi-dash {
+	color: var(--led-off);
+	font-weight: 400;
+}
+.hqi-row {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 10px;
+}
+.hqi-trend {
+	display: flex;
+	align-items: flex-end;
+	gap: 2px;
+	height: 22px;
+	flex: 1;
+	max-width: 90px;
+}
+.hqi-trend-bar {
+	flex: 1;
+	background: var(--green-text);
+	opacity: 0.7;
+	border-radius: 1px 1px 0 0;
+	min-height: 2px;
+	transition: height 0.3s ease;
+}
+.hqi-meter {
+	display: block;
+	height: 3px;
+	border-radius: 2px;
+	background: rgba(var(--paper-rgb), 0.12);
+	overflow: hidden;
+}
+.hqi-meter-fill {
+	display: block;
+	height: 100%;
+	background: var(--green-text);
+	opacity: 0.75;
+	transition: width 0.3s ease;
+}
+
+/* the four fixed pip slots: one per cast member, in deploy order */
+.hqi-pips {
+	display: flex;
+	gap: 3px;
+	align-items: center;
+}
+.hqi-pips .lp-sq {
+	width: 6px;
+	height: 6px;
+}
+
+/* states — named, never the color */
+.hqi-unwired {
+	opacity: 0.55;
+}
+.hqi-unwired .hd-etch {
+	color: var(--led-off);
+}
+.hqi-idle .hqi-num {
+	color: var(--paper-soft);
+}
+
+/* ------------------------------------------------- A + C: three tiles --- */
+
+.hqi-tiles {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+	flex-shrink: 0;
+}
+.hqi-tile {
+	position: relative;
+	background: rgba(var(--paper-rgb), 0.04);
+	border: 1px solid rgba(var(--paper-rgb), 0.14);
+	border-radius: 10px;
+	padding: 10px 14px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	overflow: hidden;
+}
+.hqi-tile.hqi-unwired {
+	border-style: dashed;
+	background: none;
+}
+
+/* A only: the scope line. Re-keyed on change, so the ownership transition is
+   a beat rather than a silent relabel. */
+.hqi-scope {
+	font-size: 8px;
+	letter-spacing: 0.16em;
+	color: var(--paper-soft);
+	opacity: 0.75;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	animation: hqi-scope-in 0.5s ease both;
+}
+.hqi-unwired .hqi-scope {
+	color: var(--led-off);
+}
+@keyframes hqi-scope-in {
+	from {
+		opacity: 0;
+		transform: translateY(3px);
+	}
+	to {
+		opacity: 0.75;
+		transform: none;
+	}
+}
+
+/* ---------------------------------------------------- B: five trays ----- */
+
+/* six columns, analytics spans two: the trend and the waitlist custom
+   property need the room, and a wider first cell keeps the row from reading
+   as five identical boxes. */
+.hqi-trays {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+	gap: 8px;
+	flex-shrink: 0;
+}
+.hqi-tray {
+	background: rgba(var(--paper-rgb), 0.04);
+	border: 1px solid rgba(var(--paper-rgb), 0.14);
+	border-radius: 10px;
+	padding: 8px 11px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	overflow: hidden;
+}
+.hqi-tray-0 {
+	grid-column: span 2;
+}
+.hqi-tray.hqi-unwired {
+	border-style: dashed;
+	background: none;
+}
+.hqi-tray-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.hqi-tray-head .hd-etch {
+	font-size: 8px;
+	letter-spacing: 0.16em;
+}
+/* the instrument name sits under the tray name, so the reader is told what
+   kind of reading this is before the number */
+.hqi-tray-etch {
+	font-size: 8px;
+	letter-spacing: 0.16em;
+	opacity: 0.7;
+}
+.hqi-tray .hqi-num {
+	font-size: 16px;
+}
+.hqi-tray-0 .hqi-num {
+	font-size: 18px;
+}
+.hqi-custom {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+	padding-top: 4px;
+	border-top: 1px solid rgba(var(--paper-rgb), 0.1);
+}
+.hqi-custom .hd-etch {
+	font-size: 8px;
+	letter-spacing: 0.16em;
+}
+.hqi-sub-num {
+	font-size: 13px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+.hqi-unwired .hqi-sub-num {
+	color: var(--led-off);
+	font-weight: 400;
+}
+
+/* ------------------------------------------------ C: the rail above ---- */
+
+.hqi-railwrap {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	flex-shrink: 0;
+}
+.hqi-rail {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 12px;
+	border: 1px solid rgba(var(--paper-rgb), 0.14);
+	border-radius: 10px;
+	background: rgba(var(--paper-rgb), 0.02);
+}
+.hqi-rail-lead {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	padding-right: 12px;
+	border-right: 1px solid rgba(var(--paper-rgb), 0.12);
+	min-width: 140px;
+}
+.hqi-rail-lead .hd-etch {
+	font-size: 8px;
+	letter-spacing: 0.16em;
+}
+.hqi-rail-scope {
+	font-family: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
+	font-size: 12px;
+	color: var(--paper);
+	white-space: nowrap;
+	animation: hqi-scope-in 0.5s ease both;
+}
+.hqi-rail-cell {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	min-width: 0;
+}
+.hqi-rail-cell .hd-etch {
+	font-size: 8px;
+	letter-spacing: 0.16em;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* ------------------------------------------------------------ phone ---- */
+
+@media (max-width: 700px) {
+	.hqi-trays {
+		grid-template-columns: repeat(4, 1fr);
+	}
+	.hqi-tray-0 {
+		grid-column: span 4;
+	}
+	.hqi-tray .hqi-num,
+	.hqi-tray-0 .hqi-num {
+		font-size: 13px;
+	}
+	.hqi-num {
+		font-size: 14px;
+	}
+	.hqi-rail-lead {
+		min-width: 96px;
+		padding-right: 8px;
+	}
+	.hqi-rail-cell .hd-etch {
+		font-size: 7px;
+		letter-spacing: 0.1em;
+	}
+	.hqi-rail {
+		gap: 5px;
+		padding: 5px 8px;
+	}
+}
+
+/* --------------------------------------------------------- switcher ---- */
+
+.hqi-switcher {
+	position: fixed;
+	bottom: 18px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 12px;
+	border-radius: 999px;
+	background: #fff;
+	color: #111;
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 12px;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+.hqi-switcher button {
+	border: 0;
+	background: none;
+	font: inherit;
+	cursor: pointer;
+	padding: 0 4px;
+}
+@media (max-width: 700px) {
+	.hqi-switcher {
+		left: 8px;
+		right: 8px;
+		bottom: 18px;
+		transform: none;
+		font-size: 10px;
+	}
+}
