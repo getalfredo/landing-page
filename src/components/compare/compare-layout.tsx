@@ -182,8 +182,11 @@ export function CompareSubpage({ slug }: { slug: string }) {
 							STAY ON {p.name.toUpperCase()} IF
 						</span>
 					</h2>
+					{/* #100: the closing line is a template, so its punctuation is the
+					    layout's rather than the record's. It carried the last semicolon
+					    hinge on the surface. */}
 					<p className="cmp-sub-p">
-						Stay put if {p.stayPutIf} Alfredo is an early, unproven prototype;{" "}
+						Stay put if {p.stayPutIf} Alfredo is an early, unproven prototype.{" "}
 						{p.name} is the mature, proven thing.
 					</p>
 				</section>

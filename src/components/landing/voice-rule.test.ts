@@ -13,26 +13,30 @@
 // see them all. The cost is that comments have to be stripped, and comments on
 // this page use em-dashes freely.
 //
-// Out of scope, deliberately: src/components/compare/compare-data.ts carries
-// around fifty em-dashes across the nine /compare subpages. That is the same
-// defect on a different surface and is its own ticket (#100), not a silent
-// extension of this one.
+// #100 swept src/components/compare/ and widened this check onto it. That
+// directory holds its copy in a .ts file, so the filter reads .ts as well as
+// .tsx; no .ts file under the first two directories carried a violation when
+// the filter widened, so the widening only adds coverage.
+//
+// The semicolon half of #100's sweep is not held here. A semicolon in a .ts
+// file is syntax far more often than punctuation, so the check would fire on
+// every type literal. Same shape as #93's spaced-hyphen call.
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const SWEPT = ["components/landing", "routes"];
+const SWEPT = ["components/landing", "components/compare", "routes"];
 
 // An em-dash is always punctuation here. An en-dash is only a violation when
 // it stands in for one: between two numbers it is a range, which is what
 // Supabase's "$0–599/mo" price cell is, and correct.
 const DASH_AS_PUNCTUATION = /—|(?<!\d)–|–(?!\d)/;
 
-function tsxFilesUnder(dir: string): string[] {
+function sourceFilesUnder(dir: string): string[] {
 	return readdirSync(join(SRC, dir), { recursive: true, encoding: "utf8" })
-		.filter((f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"))
+		.filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
 		.map((f) => join(dir, f));
 }
 
@@ -47,12 +51,15 @@ function stripComments(source: string): string {
 }
 
 describe("the voice rule", () => {
-	const files = SWEPT.flatMap(tsxFilesUnder);
+	const files = SWEPT.flatMap(sourceFilesUnder);
 
 	it("covers every swept file, so a new section cannot slip the check", () => {
 		expect(files.length).toBeGreaterThan(10);
 		expect(files).toContain(join("components/landing", "faq.tsx"));
 		expect(files).toContain(join("routes", "privacy.tsx"));
+		// #100: the /compare copy is data, not markup, so the .ts half of the
+		// filter is load-bearing rather than incidental.
+		expect(files).toContain(join("components/compare", "compare-data.ts"));
 	});
 
 	it.each(files)("has no dash punctuation in %s", (file) => {
