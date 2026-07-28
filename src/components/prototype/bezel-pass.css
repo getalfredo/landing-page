@@ -1,0 +1,364 @@
+/* PROTOTYPE — throwaway (wayfinder #105). Three narrow-width shapes for the
+   showcase console panel, each behind .bzp-<take> on .wsi-bezel. Every rule
+   here is additive: no flag renders HEAD untouched. */
+
+/* ---------- shared by all three takes ---------- */
+
+/* The top bezel is the one strip that escapes the page: .wsi-bezel-top does
+   not clip, so SIMULATED DATA overhangs the viewport by 6px at 360 (#106,
+   folded into #105). Three etches on one nowrap line need 316px and get 316px
+   at 360. Wrapping them is the same repair in all three takes, so it is not
+   part of the choice. It takes the document floor from 366px to 360px. */
+.bzp .wsi-bezel-top {
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	gap: 2px 14px;
+}
+
+/* The panel is narrow at three separate viewport bands, and they do not line
+   up with any breakpoint the page already has:
+     861..1023  two columns, a 250px menu, panel 471..634px
+     641..~715  one column, but the band's side padding jumps 20px -> 48px at
+                641, so the panel is 55px NARROWER at 641 than at 640
+     <= ~640    the phone
+   A viewport breakpoint has to guess all three. The panel's own width is the
+   thing that decides, so every take keys off a container query on .wsi-main
+   instead. 620px is where the four-cell stat strip stops setting. */
+.bzp .wsi-main {
+	container-type: inline-size;
+	container-name: readout;
+}
+
+/* A container query can only style descendants of its container, and the
+   fixed 560px window is .wsi-app, the container's PARENT. So the two takes
+   that let the panel grow need a viewport rule for the one band where the
+   window is still pinned: showcase.css already unpins it at 860px and below,
+   and above 1023px the panel does not reflow. Without this the panel grows
+   past its own bezel at 861..1023 and the foot prints over the microprint. */
+@media (min-width: 861px) and (max-width: 1023px) {
+	.bzp-stack .wsi-app,
+	.bzp-card .wsi-app {
+		height: auto;
+		min-height: 560px;
+	}
+}
+
+/* ---------- take: stack — reflow in place, nothing removed ---------- */
+
+@container readout (max-width: 620px) {
+	/* the panel stops being a fixed-height window and grows to its content */
+	.bzp-stack .wsi-stage {
+		min-height: 0;
+		padding: 14px 14px 8px;
+	}
+	.bzp-stack .wsi-view {
+		flex: none;
+	}
+	.bzp-stack .scp-win {
+		height: auto;
+	}
+	.bzp-stack .sci-body {
+		overflow: visible;
+		padding: 4px 12px;
+	}
+
+	/* head and foot: the provider list wraps under its own label */
+	.bzp-stack .scp-win-head,
+	.bzp-stack .scp-win-foot {
+		height: auto;
+		min-height: 40px;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 6px;
+		padding: 10px 12px;
+	}
+	.bzp-stack .scp-win-head .scp-etch,
+	.bzp-stack .scp-win-foot .scp-mono {
+		white-space: normal;
+	}
+
+	/* strip: four cells in a 2x2 grid, label over value, every label wrapping */
+	.bzp-stack .scp-stats {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		align-items: start;
+		gap: 12px 14px;
+		height: auto;
+		padding: 12px;
+	}
+	.bzp-stack .scp-stats .scp-etch {
+		white-space: normal;
+		letter-spacing: 0.12em;
+	}
+	.bzp-stack .scp-stat-num {
+		font-size: 17px;
+	}
+	.bzp-stack .rec-cell {
+		margin-left: 0;
+		padding-left: 14px;
+	}
+	/* the record value is the longest of the four (41 DAYS ALL UP,
+	   100% · 512 SENT) and is the one that will not set in half a strip */
+	.bzp-stack .rec-cell .scp-stat-num {
+		white-space: normal;
+	}
+
+	/* section heads: the two etches take a line each */
+	.bzp-stack .sci-sect {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 2px;
+	}
+
+	/* uptime: the name sits above its strip, and the strip shows the days that
+	   fit rather than running off the readout */
+	.bzp-stack .sci-tickrow {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 3px;
+		padding: 6px 0;
+	}
+	.bzp-stack .sci-tickname {
+		width: auto;
+	}
+	.bzp-stack .sci-tick:nth-child(n + 34) {
+		display: none;
+	}
+
+	/* rows: the main line wraps and the side etch drops under it */
+	.bzp-stack .scp-row {
+		flex-wrap: wrap;
+		row-gap: 4px;
+		padding: 10px 12px;
+	}
+	.bzp-stack .sci-body .scp-row {
+		padding: 10px 2px;
+	}
+	.bzp-stack .scp-row-main {
+		flex: 1 0 100%;
+		white-space: normal;
+		overflow: visible;
+		flex-wrap: wrap;
+		row-gap: 3px;
+	}
+	.bzp-stack .scp-row-side {
+		flex: 1 0 100%;
+	}
+	.bzp-stack .scp-pay-who {
+		flex: 0 1 auto;
+		overflow: visible;
+		white-space: normal;
+		word-break: break-all;
+	}
+}
+
+/* ---------- take: swipe — the desktop readout pans sideways ---------- */
+
+@container readout (max-width: 620px) {
+	.bzp-swipe .wsi-main {
+		position: relative;
+	}
+	/* overflow-x: scroll rather than auto, and no scrollbar-width override, so
+	   the rail is always laid out and ::-webkit-scrollbar styling applies. An
+	   overlay scrollbar only appears while the reader is already scrolling,
+	   which is too late to be an affordance. */
+	.bzp-swipe .wsi-stage {
+		overflow-x: scroll;
+		overflow-y: hidden;
+		padding: 14px 0 8px 14px;
+	}
+	/* the readout keeps the width the desktop layout is drawn for */
+	.bzp-swipe .wsi-view {
+		min-width: 600px;
+	}
+	.bzp-swipe .wsi-stage::-webkit-scrollbar {
+		height: 8px;
+	}
+	.bzp-swipe .wsi-stage::-webkit-scrollbar-track {
+		background: rgba(var(--led-rgb), 0.1);
+		border-radius: 4px;
+	}
+	.bzp-swipe .wsi-stage::-webkit-scrollbar-thumb {
+		background: var(--amber);
+		border-radius: 4px;
+	}
+	/* affordance 1: the readout runs under a fade at the right edge, so the cut
+	   reads as more panel rather than as a clipped label */
+	.bzp-swipe .wsi-main::after {
+		content: "";
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 54px;
+		width: 44px;
+		pointer-events: none;
+		background: linear-gradient(
+			90deg,
+			rgba(10, 10, 10, 0) 0%,
+			var(--surface) 100%
+		);
+	}
+	/* affordance 2: an etch in the caption bar names the gesture */
+	.bzp-swipe .wsi-caption::before {
+		content: "◀ SCROLL THE READOUT ▶";
+		display: block;
+		font-family: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
+		font-size: 9px;
+		letter-spacing: 0.2em;
+		color: var(--amber);
+		margin-bottom: 8px;
+	}
+}
+
+/* ---------- take: card — a phone-native panel ---------- */
+
+@container readout (max-width: 620px) {
+	.bzp-card .wsi-stage {
+		min-height: 0;
+		padding: 14px 14px 8px;
+	}
+	.bzp-card .wsi-view {
+		flex: none;
+	}
+	.bzp-card .scp-win {
+		height: auto;
+	}
+	.bzp-card .sci-body {
+		overflow: visible;
+		padding: 4px 14px;
+	}
+
+	/* head and foot: the badge stands on its own line under the label */
+	.bzp-card .scp-win-head,
+	.bzp-card .scp-win-foot {
+		height: auto;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 7px;
+		padding: 11px 14px;
+	}
+	.bzp-card .scp-win-head .scp-etch,
+	.bzp-card .scp-win-foot .scp-mono {
+		white-space: normal;
+	}
+
+	/* strip: the four-cell row is gone. A label/value list whose first value is
+	   the lead, which is the shape a phone reads without panning. */
+	.bzp-card .scp-stats {
+		display: block;
+		height: auto;
+		padding: 14px 14px 8px;
+	}
+	.bzp-card .scp-stat {
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 14px;
+		padding: 8px 0;
+		border-top: 1px solid var(--seam);
+	}
+	.bzp-card .scp-stat:first-child {
+		border-top: none;
+		padding-top: 0;
+	}
+	.bzp-card .scp-stat:first-child .scp-stat-num {
+		font-size: 32px;
+		line-height: 1.1;
+	}
+	.bzp-card .scp-stat:first-child .scp-stat-num small {
+		font-size: 14px;
+	}
+	.bzp-card .scp-stats .scp-etch {
+		white-space: normal;
+	}
+	.bzp-card .rec-cell {
+		margin-left: 0;
+		padding-left: 0;
+		border-left: none;
+		align-items: baseline;
+	}
+
+	.bzp-card .sci-sect {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 2px;
+	}
+
+	/* uptime: every day still shows. The ticks give up their fixed 5px and
+	   divide the readout, so the strip is a bar that fits rather than a row
+	   that runs off. */
+	.bzp-card .sci-tickrow {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 3px;
+		padding: 6px 0;
+	}
+	.bzp-card .sci-tickname {
+		width: auto;
+	}
+	.bzp-card .sci-ticks {
+		gap: 2px;
+	}
+	.bzp-card .sci-tick {
+		flex: 1 1 0;
+		width: auto;
+		min-width: 0;
+		height: 18px;
+	}
+
+	/* rows: two lines, the side etch right-aligned under the main line */
+	.bzp-card .scp-row {
+		flex-wrap: wrap;
+		row-gap: 4px;
+		padding: 10px 14px;
+	}
+	.bzp-card .sci-body .scp-row {
+		padding: 10px 2px;
+	}
+	.bzp-card .scp-row-main {
+		flex: 1 0 100%;
+		white-space: normal;
+		overflow: visible;
+		flex-wrap: wrap;
+		row-gap: 3px;
+	}
+	.bzp-card .scp-row-side {
+		flex: 1 0 100%;
+		text-align: right;
+	}
+	.bzp-card .scp-pay-who {
+		flex: 0 1 auto;
+		overflow: visible;
+		white-space: normal;
+		word-break: break-all;
+	}
+}
+
+/* ---------- the take switcher ---------- */
+
+.bzp-switcher {
+	position: fixed;
+	right: 14px;
+	bottom: 14px;
+	z-index: 90;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 7px 12px;
+	border-radius: 10px;
+	border: 1px solid var(--seam);
+	background: var(--panel);
+	font-family: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
+	font-size: 11px;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--paper-soft);
+}
+.bzp-switcher button {
+	border: none;
+	background: none;
+	color: var(--amber);
+	font: inherit;
+	cursor: pointer;
+	padding: 0 4px;
+}

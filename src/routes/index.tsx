@@ -23,6 +23,9 @@ import { Hero } from "#/components/landing/hero";
 import { KeycapCoupling } from "#/components/landing/keycap-coupling";
 import { Minimap } from "#/components/landing/minimap";
 import { Showcase } from "#/components/landing/showcase";
+// PROTOTYPE (wayfinder #105): ?bezel=stack|swipe|card picks a narrow-width
+// take for the showcase console panel. Remove with bezel-pass.tsx.
+import { BezelSwitcher, useBezelPass } from "#/components/prototype/bezel-pass";
 // PROTOTYPE (wayfinder #42): ?sim=spectacle|pain mounts the sim attract loop
 // + fullscreen playable sim, dev builds only. It carries its own copy of the
 // deleted "Every day after" section, so it stands alone now.
@@ -52,6 +55,8 @@ export const Route = createFileRoute("/")({
 function LandingPage() {
 	// PROTOTYPE (wayfinder #42): gamified sim variant state.
 	const [sim, setSim] = useSimPass();
+	// PROTOTYPE (wayfinder #105): narrow-width bezel take.
+	const [bezel, setBezel] = useBezelPass();
 	return (
 		<div className="lp" style={consoleCssVars}>
 			<Header />
@@ -59,7 +64,7 @@ function LandingPage() {
 			<main>
 				<Hero />
 				<DayOne />
-				<Showcase />
+				<Showcase bezel={bezel} />
 				{/* The sim prototype used to replace "Every day after" here; with
 				    that section deleted (#84) it mounts on its own, still dev-only
 				    and still behind ?sim= (its own map, #72). */}
@@ -83,6 +88,8 @@ function LandingPage() {
 			{/* The sim prototype keeps its bar, hidden unless ?sim= is explicitly
 			    in the URL (#42 sim → map #72). */}
 			{sim !== null && <SimSwitcher current={sim} onChange={setSim} />}
+			{/* PROTOTYPE (wayfinder #105): hidden unless ?bezel= is in the URL. */}
+			{bezel !== null && <BezelSwitcher current={bezel} onChange={setBezel} />}
 			{/* #52 (variant c "Hold"): waitlist submit keycap mirrors Enter. */}
 			<KeycapCoupling />
 		</div>

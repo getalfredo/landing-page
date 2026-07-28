@@ -19,8 +19,12 @@ import {
 } from "#/components/landing/showcase-intents";
 import "#/components/landing/showcase.css";
 import { Waypoint } from "#/components/landing/waypoint";
+// PROTOTYPE (wayfinder #105): ?bezel=stack|swipe|card puts a narrow-width take
+// on the panel. Every take is CSS only, so the whole seam is this one class.
+// Remove with src/components/prototype/bezel-pass.tsx.
+import { type BezelTake, bezelClass } from "#/components/prototype/bezel-pass";
 
-export function Showcase() {
+export function Showcase({ bezel = null }: { bezel?: BezelTake | null }) {
 	const [selKey, setSelKey] = useState<IntentKey>("health");
 	const tabRefs = useRef<Record<IntentKey, HTMLButtonElement | null>>({
 		health: null,
@@ -62,7 +66,7 @@ export function Showcase() {
 				are the views you get on day one instead, across every project you run.
 			</p>
 
-			<div className="wsi-bezel">
+			<div className={`wsi-bezel${bezelClass(bezel)}`}>
 				<div className="wsi-bezel-top">
 					<span className="scp-etch">ALFREDO OS 0.1</span>
 					<span className="scp-etch">HQ / {active?.etch ?? ""}</span>
