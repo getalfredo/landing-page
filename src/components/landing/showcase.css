@@ -17,9 +17,17 @@
 	justify-content: space-between;
 	padding: 10px 24px;
 }
+/* #105 (#106 folded in): the top bezel is the one strip on this section that
+   does not clip, so its third etch used to reach the document and a 360px
+   phone scrolled sideways by 6px. Three etches on one nowrap line need 316px
+   and get 316px at 360. Wrapping them takes the document floor from 366px to
+   360px, which is the most common Android width. */
 .wsi-bezel-top {
 	border-radius: 14px 14px 0 0;
 	border-bottom: none;
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	gap: 2px 14px;
 }
 .wsi-bezel-bottom {
 	border-radius: 0 0 14px 14px;
@@ -129,10 +137,19 @@
 		0 0 8px rgba(var(--keycap-led-on-glow-rgb), 0.95),
 		0 0 0 2px rgba(var(--keycap-ink-rgb), 0.25);
 }
+/* #105: the readout is a container, so the panel reflows on its own width
+   rather than on the viewport's. It has to, because the panel is narrow at
+   three bands that no page breakpoint lines up with: 861..1023 (two columns
+   behind a 250px menu, panel 471..634px), 641..~715 (one column, but the
+   band's side padding jumps 20px to 48px at 641, so the panel is 55px
+   NARROWER at 641 than at 640), and the phone. 768px is wider than all three
+   and keeps the desktop shape. */
 .wsi-main {
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
+	container-type: inline-size;
+	container-name: wsi-readout;
 }
 .wsi-stage {
 	flex: 1;
@@ -430,6 +447,137 @@
 	}
 	.wsi-stage {
 		min-height: 400px;
+	}
+}
+
+/* #105: a container query can only style descendants of its container, and
+   the pinned 560px window is .wsi-app, the container's PARENT. So the one
+   band where the window is still pinned while the readout reflows needs a
+   viewport rule of its own. Without it the grown panel prints through its own
+   bezel and the foot lands over the bottom microprint. The floor keeps the
+   four panels the same height here, which is what #20's pinning bought.
+   Below 861 the rule above already unpins the window; above 1023 the readout
+   does not reflow. */
+@media (min-width: 861px) and (max-width: 1023px) {
+	.wsi-app {
+		height: auto;
+		min-height: 560px;
+	}
+}
+
+/* ---------- the narrow readout (#105) ----------
+   Twenty boxes inside this section used to overflow their own width. The stat
+   cells printed over each other, the section heads ran together
+   (UPTIME · UPTIME KUMACHECKED EVERY 30S), and the error rows and uptime
+   strips truncated silently. Three shapes were prototyped and the dev picked
+   this one: reflow in place, nothing removed. The panel stops being a pinned
+   window and grows to its content, and every row that ran off takes the lines
+   it needs instead. 620px is where the four-cell stat strip stops setting. */
+@container wsi-readout (max-width: 620px) {
+	.wsi-stage {
+		min-height: 0;
+		padding: 14px 14px 8px;
+	}
+	.wsi-view {
+		flex: none;
+	}
+	.scp-win {
+		height: auto;
+	}
+	.sci-body {
+		overflow: visible;
+		padding: 4px 12px;
+	}
+
+	/* head and foot: the provider list wraps under its own label, and the
+	   badge takes the line below it */
+	.scp-win-head,
+	.scp-win-foot {
+		height: auto;
+		min-height: 40px;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 6px;
+		padding: 10px 12px;
+	}
+	.scp-win-head .scp-etch,
+	.scp-win-foot .scp-mono {
+		white-space: normal;
+	}
+
+	/* the founder-metric strip: four cells in a 2x2 grid, label over value */
+	.scp-stats {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		align-items: start;
+		gap: 12px 14px;
+		height: auto;
+		padding: 12px;
+	}
+	.scp-stats .scp-etch {
+		white-space: normal;
+		letter-spacing: 0.12em;
+	}
+	.scp-stat-num {
+		font-size: 17px;
+	}
+	.rec-cell {
+		margin-left: 0;
+		padding-left: 14px;
+	}
+	/* the record value is the longest of the four (41 DAYS ALL UP,
+	   100% · 512 SENT) and is the one that will not set in half a strip */
+	.rec-cell .scp-stat-num {
+		white-space: normal;
+	}
+
+	/* section heads: the two etches take a line each */
+	.sci-sect {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 2px;
+	}
+
+	/* uptime: the project name sits above its own strip. A 5px tick and a 3px
+	   gap do not divide a phone readout 42 times, so the strip shows the days
+	   that fit rather than running off the panel. */
+	.sci-tickrow {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 3px;
+		padding: 6px 0;
+	}
+	.sci-tickname {
+		width: auto;
+	}
+	.sci-tick:nth-child(n + 34) {
+		display: none;
+	}
+
+	/* rows: the main line wraps and the side etch drops under it */
+	.scp-row {
+		flex-wrap: wrap;
+		row-gap: 4px;
+		padding: 10px 12px;
+	}
+	.sci-body .scp-row {
+		padding: 10px 2px;
+	}
+	.scp-row-main {
+		flex: 1 0 100%;
+		white-space: normal;
+		overflow: visible;
+		flex-wrap: wrap;
+		row-gap: 3px;
+	}
+	.scp-row-side {
+		flex: 1 0 100%;
+	}
+	.scp-pay-who {
+		flex: 0 1 auto;
+		overflow: visible;
+		white-space: normal;
+		word-break: break-all;
 	}
 }
 @media (prefers-reduced-motion: reduce) {
