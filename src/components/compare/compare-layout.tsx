@@ -10,7 +10,9 @@
 //
 // The backing table is laid out capability-per-row (axis · Alfredo · X) so the
 // long qualified cells have room to breathe on a reading page, unlike the
-// dense inverted on-page table (#74). All cells render server-side (AEO).
+// dense inverted on-page table (#74). All cells render server-side (AEO), and
+// #107 makes that checkable rather than asserted: src/routes/served-html.test.ts
+// reads real responses off the built server.
 import { Link } from "@tanstack/react-router";
 import {
 	ALFREDO_CELLS,
