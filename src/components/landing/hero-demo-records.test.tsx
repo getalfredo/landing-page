@@ -120,8 +120,17 @@ describe("the record ping", () => {
 		expect(container.querySelectorAll(".hd-tile-ping")).toHaveLength(1);
 		// the count reads past 50 here: the incident holds this record back, so
 		// signups keep landing between the crossing and the card
-		const tile = container.querySelector(".hd-tile-punch")?.closest(".hd-tile");
-		expect(tile?.querySelector(".hd-etch")?.textContent).toBe("WAITLIST");
+		const punched = container.querySelector(".hd-tile-punch");
+		// #102 moved the waitlist inside the analytics instrument, because it is a
+		// custom property of that tray rather than a tray of its own (#95). So the
+		// ring lands on ANALYTICS and the punch lands on the waitlist figure under
+		// its rule, which is a sharper assertion than the tile's etch was.
+		expect(punched?.classList.contains("hd-instr-sub")).toBe(true);
+		const tile = punched?.closest(".hd-tile");
+		expect(tile?.querySelector(".hd-etch")?.textContent).toBe("ANALYTICS");
+		expect(tile?.querySelector(".hd-instr-custom .hd-etch")?.textContent).toBe(
+			"WAITLIST",
+		);
 	});
 
 	it("leaves the tiles alone away from a record", () => {

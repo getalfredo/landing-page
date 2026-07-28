@@ -11,8 +11,18 @@
 // snapkit (slow start → viral → first revenue), then ALL QUIET, teardown,
 // empty, loop. Reduced motion gets a static composed frame mid-story; the
 // scrubber still seeks, each click a discrete jump.
+// #102 replaces the three aggregate tiles with one instrument per integration
+// tray, five of them, standing in a left rail so the deploy sheet covers story
+// text and nothing else (#101 the shape, #103 the geometry, #104 the
+// readings). This file owns the story and the numbers; hq-instruments.tsx
+// draws them.
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { consoleCssVars } from "#/components/landing/console-vars";
+import {
+	type Instrument,
+	Instruments,
+	type Reading,
+} from "#/components/landing/hq-instruments";
 import { useLocalTime } from "#/components/landing/local-time";
 import "#/components/landing/hero-demo.css";
 
@@ -154,6 +164,112 @@ const WAITLIST_RATE: Seg[] = [
 	[VIRAL_END, QUIET_AT, 3],
 ];
 
+/* ------------------------------------------------ the other three trays -- */
+// Traffic, the waitlist and MRR are the story's own tables. Email, database
+// and auth had no numbers at all, so #104 gave them their own: one Seg[] per
+// project per tray, nine in all, anchored to story times that already exist.
+// No beat moves.
+//
+// They are deliberately out of phase. Deriving all five instruments from one
+// view integral, which is what the #101 prototype did, puts them in lockstep
+// through cronpilot's window and draws one insight five times.
+//
+// Every reading is a flow noun summed over the live projects, never a stock.
+// A flow leaves with the project that produced it, so the sum falls in the
+// teardown, and that fall is the consolidation proving itself. A stored row
+// count that halves when a project is deleted would read as data loss (#104).
+
+// Email · SENT. Feeders are landing-page, cronpilot and snapkit. It stays
+// small through the eight seconds it has to carry: the only honest source of
+// transactional mail on a fresh landing page is the deploy notification, and
+// the waitlist confirmations do not start until SIGNUPS_AT.
+const SENT_RATES: Record<string, Seg[]> = {
+	"landing-page": [
+		[CH[0].liveAt, CH[0].liveAt + 0.8, 2.5], // the deploy notification
+		[CH[0].liveAt + 0.8, SIGNUPS_AT, 0.32],
+		[SIGNUPS_AT, MULTI[0], 0.75], // confirmations follow the waitlist
+		[MULTI[0], MULTI[1], 1.5],
+		[MULTI[1], RETIRE_AT, 0.55],
+	],
+	cronpilot: [
+		[CH[2].liveAt, CH[2].liveAt + 0.8, 2.5],
+		[CH[2].liveAt + 0.8, MULTI[1], 2.2],
+		[MULTI[1], VIRAL_AT, 0.9],
+		[VIRAL_AT, VIRAL_END, 1.6],
+		[VIRAL_END, QUIET_AT, 0.8],
+	],
+	snapkit: [
+		[CH[3].liveAt, CH[3].liveAt + 0.8, 2.5],
+		[CH[3].liveAt + 0.8, VIRAL_AT, 0.6],
+		[VIRAL_AT, VIRAL_END, 4.5],
+		[VIRAL_END, QUIET_AT, 1.8],
+	],
+};
+
+// Database · CONNECTIONS. A level rather than an integral, so these are read
+// with rateAt: the figure is how many of the pool are in use right now.
+// Feeders are shipnote, cronpilot and snapkit. This is the only reading whose
+// denominator grows with the project count, so it draws the sum being
+// assembled instead of asking the reader to trust that it is one.
+const CONN_LEVELS: Record<string, Seg[]> = {
+	shipnote: [
+		[CH[1].liveAt, MULTI[0], 14],
+		[MULTI[0], DOWN[0], 63],
+		[DOWN[0], DOWN[1], 0], // the incident, in the one instrument that can show it
+		[DOWN[1], CH[1].outAt, 22],
+	],
+	cronpilot: [
+		[CH[2].liveAt, MULTI[1], 58],
+		[MULTI[1], VIRAL_AT, 31],
+		[VIRAL_AT, VIRAL_END, 44],
+		[VIRAL_END, CH[2].outAt, 27],
+	],
+	snapkit: [
+		[CH[3].liveAt, VIRAL_AT, 9],
+		[VIRAL_AT, VIRAL_END, 96],
+		[VIRAL_END, CH[3].outAt, 38],
+	],
+};
+// one connection pool per project, at the Postgres default
+const CONN_CAP = 100;
+
+// Auth · LAST SIGN-IN. The clock reads the age of the newest sign-in across
+// the feeders, so these tables are counted for their event times rather than
+// their totals. Each project opens with a burst, because the first person to
+// sign in to a freshly deployed app is the person who deployed it, and that
+// keeps a wired tray from standing at a dash while it waits for a stranger.
+//
+// The rates are deliberately sparse. Three projects each signing someone in
+// every second or two leaves the newest event permanently under a second old,
+// and a clock that reads 00:00 AGO for twenty seconds is a pinned instrument
+// rather than a recency one. Sign-ins land seconds apart here, so the figure
+// counts up and resets where a reader can see it happen.
+//
+// The rates stop at QUIET_AT, so the clock ages up through ALL QUIET, which is
+// what "nothing needs you" looks like on a recency instrument, and it is the
+// one instrument that still moves while the others hold.
+const SIGNIN_RATES: Record<string, Seg[]> = {
+	shipnote: [
+		[CH[1].liveAt, CH[1].liveAt + 0.12, 9], // the deploy's own first sign-in
+		[CH[1].liveAt + 0.12, MULTI[0], 0.14],
+		[MULTI[0], DOWN[0], 0.5],
+		[DOWN[0], DOWN[1], 0], // nobody signs in to a project that is down
+		[DOWN[1], QUIET_AT, 0.16],
+	],
+	cronpilot: [
+		[CH[2].liveAt, CH[2].liveAt + 0.12, 9],
+		[CH[2].liveAt + 0.12, MULTI[1], 0.3],
+		[MULTI[1], VIRAL_AT, 0.1],
+		[VIRAL_AT, QUIET_AT, 0.2],
+	],
+	snapkit: [
+		[CH[3].liveAt, CH[3].liveAt + 0.12, 9],
+		[CH[3].liveAt + 0.12, VIRAL_AT, 0.08],
+		[VIRAL_AT, VIRAL_END, 0.55],
+		[VIRAL_END, QUIET_AT, 0.2],
+	],
+};
+
 function integRaw(segs: Seg[], t: number) {
 	let sum = 0;
 	for (const [a, b, r] of segs) sum += Math.max(0, Math.min(t, b) - a) * r;
@@ -166,6 +282,20 @@ function rateAt(segs: Seg[], t: number) {
 	for (const [a, b, r] of segs) if (t >= a && t < b) return r;
 	return 0;
 }
+/* when the most recent event landed, inverted out of the same table that
+   counts them — so a count and a clock read off one source and cannot
+   disagree. Null until the first one lands. */
+function lastEventAt(segs: Seg[], t: number) {
+	const n = Math.floor(integRaw(segs, t));
+	if (n < 1) return null;
+	let acc = 0;
+	for (const [a, b, r] of segs) {
+		const span = Math.max(0, Math.min(t, b) - a) * r;
+		if (r > 0 && acc + span >= n) return a + (n - acc) / r;
+		acc += span;
+	}
+	return null;
+}
 function totalRate(t: number) {
 	return Object.values(VIEW_RATES).reduce((s, segs) => s + rateAt(segs, t), 0);
 }
@@ -176,7 +306,7 @@ function fmt(n: number) {
 
 /* --------------------------------------------------- metric milestones -- */
 // #46 — every crossing time is solved from the same deterministic rate
-// integrals, so milestones never drift from what the tiles display.
+// integrals, so milestones never drift from what the instruments display.
 
 function crossT(f: (t: number) => number, target: number) {
 	let lo = 0;
@@ -274,9 +404,11 @@ function milestoneAt(t: number): Milestone | null {
 	return MILESTONES.find((m) => t >= m.celAt && t < m.celEnd) ?? null;
 }
 
-// which tile a record moved, so the ping fires on the number that changed
-// (#86). `p3` has no tile — the project card going live already carries its
-// own green ripple, and a second ping on the same beat would double it.
+// which reading a record moved, so the ping fires on the number that changed
+// (#86). `p3` moves no reading — the project card going live already carries
+// its own green ripple, and a second ping on the same beat would double it.
+// #102 keeps these three names: traffic and the waitlist are now two readings
+// of one instrument, and PING_AT below maps each to the figure it punches.
 const MS_TILE: Record<string, "waitlist" | "traffic" | "mrr" | null> = {
 	v100: "traffic",
 	p3: null,
@@ -488,10 +620,97 @@ type World = {
 	plusActive: boolean;
 	chapter: number; // -1 outside chapters
 	milestone: Milestone | null;
+	instruments: Instrument[];
 };
 
 function inWin(t: number, from: number, len = 0.9) {
 	return t >= from && t < from + len;
+}
+
+/* ------------------------------------------------------- the instruments -- */
+// One per integration tray, five, every slot present from t=0 (#101). Two
+// states, wired and unwired (#104): a still number is self-evidently a wired
+// tray, so only a dash means not wired. Three states would dim and brighten
+// five instruments independently as their tables go quiet, which is flicker on
+// a rail whose first invariant is a structure that holds still.
+
+const TRAYS: { tray: number; etch: string; reading: string }[] = [
+	{ tray: 0, etch: "ANALYTICS", reading: "TRAFFIC" },
+	{ tray: 1, etch: "EMAIL", reading: "SENT" },
+	{ tray: 2, etch: "DATABASE", reading: "CONNECTIONS" },
+	{ tray: 3, etch: "AUTH", reading: "LAST SIGN-IN" },
+	{ tray: 4, etch: "PAYMENTS", reading: "MRR" },
+];
+
+// A project feeds a tray from the moment it is past WIRING…. A retired project
+// keeps feeding, because its numbers are still inside the total; its pip goes
+// to the off state rather than leaving the row.
+function feedersOf(projects: World["projects"], tray: number) {
+	return projects.filter(
+		(p) => p.status !== "prov" && p.status !== "out" && p.picks.includes(tray),
+	);
+}
+
+// Four fixed slots in cast order, so a pip lighting is the only thing that
+// moves. The cast is four, which is why a row works here; a real HQ would need
+// a count.
+function pipsOf(projects: World["projects"], tray: number) {
+	const fed = new Map(feedersOf(projects, tray).map((p) => [p.name, p]));
+	return CH.map((ch) => {
+		const p = fed.get(ch.name);
+		if (!p) return { name: ch.name, cls: "lp-sq-none" };
+		if (p.status === "down") return { name: p.name, cls: "lp-sq-down" };
+		if (p.status === "off") return { name: p.name, cls: "lp-sq-off" };
+		return { name: p.name, cls: "lp-sq-up" };
+	});
+}
+
+function readingOf(
+	tray: number,
+	t: number,
+	fed: World["projects"],
+	w: Pick<World, "rate" | "trend" | "waitlist" | "mrr">,
+): Reading {
+	if (tray === 0)
+		return { kind: "rate", n: Math.round(w.rate * 60), waitlist: w.waitlist };
+	if (tray === 1)
+		return {
+			kind: "count",
+			n: fed.reduce((s, p) => s + integ(SENT_RATES[p.name] ?? [], t), 0),
+		};
+	if (tray === 2)
+		return {
+			kind: "ratio",
+			used: fed.reduce((s, p) => s + rateAt(CONN_LEVELS[p.name] ?? [], t), 0),
+			cap: fed.length * CONN_CAP,
+		};
+	if (tray === 3) {
+		const last = fed.reduce<number | null>((newest, p) => {
+			const at = lastEventAt(SIGNIN_RATES[p.name] ?? [], t);
+			return at !== null && (newest === null || at > newest) ? at : newest;
+		}, null);
+		return { kind: "age", secs: last === null ? null : t - last };
+	}
+	return { kind: "money", n: w.mrr };
+}
+
+function instrumentsAt(
+	t: number,
+	projects: World["projects"],
+	w: Pick<World, "rate" | "trend" | "waitlist" | "mrr">,
+): Instrument[] {
+	return TRAYS.map(({ tray, etch, reading }) => {
+		const fed = feedersOf(projects, tray);
+		return {
+			tray,
+			etch,
+			reading,
+			wired: fed.length > 0,
+			pips: pipsOf(projects, tray),
+			value: readingOf(tray, t, fed, w),
+			trend: tray === 0 ? w.trend : null,
+		};
+	});
 }
 
 function worldAt(t: number): World {
@@ -564,6 +783,13 @@ function worldAt(t: number): World {
 		totalRate(t - (15 - i) * 0.45),
 	);
 
+	const metrics = {
+		waitlist: integ(WAITLIST_RATE, t),
+		mrr: PAYMENTS.filter((p) => p.at <= t).reduce((s, p) => s + p.amt, 0),
+		rate: totalRate(t),
+		trend,
+	};
+
 	return {
 		t,
 		projects,
@@ -574,14 +800,12 @@ function worldAt(t: number): World {
 			amt: p.amt,
 			label: p.label,
 		})),
-		waitlist: integ(WAITLIST_RATE, t),
-		mrr: PAYMENTS.filter((p) => p.at <= t).reduce((s, p) => s + p.amt, 0),
-		rate: totalRate(t),
-		trend,
+		...metrics,
 		plusRing: CH.some((ch) => t >= ch.plusAt && t < ch.plusAt + 0.5),
 		plusActive: form !== null,
 		chapter,
 		milestone: milestoneAt(t),
+		instruments: instrumentsAt(t, projects, metrics),
 	};
 }
 
@@ -820,20 +1044,47 @@ function DeployForm({ form }: { form: NonNullable<World["form"]> }) {
 
 /* ---------------------------------------------------------- dashboard -- */
 
+// #86's record ping lands on the instrument whose number moved. Traffic and
+// the waitlist are both readings of the analytics tray now, so they ring the
+// same instrument and punch different numbers inside it.
+const PING_AT: Record<
+	NonNullable<(typeof MS_TILE)[string]>,
+	{ tray: number; field: "main" | "waitlist" }
+> = {
+	traffic: { tray: 0, field: "main" },
+	waitlist: { tray: 0, field: "waitlist" },
+	mrr: { tray: 4, field: "main" },
+};
+
 function Dash({ w }: { w: World }) {
 	// #47 legibility: the project card the spotlight is talking about lights
 	// a focus link, so the eye connects card ↔ story; suppressed during
 	// milestone beats and never fighting the red DOWN state.
 	const focus = !w.milestone && "proj" in w.spot ? w.spot.proj : null;
-	// #86: the record pings the tile whose number moved. Keyed by milestone id
-	// so each record remounts the rings and replays them.
+	// #86: the record pings the instrument whose number moved. Keyed by
+	// milestone id so each record remounts the rings and replays them.
 	const ms = w.milestone;
-	const ping = ms && MS_TILE[ms.id] ? ms.id : null;
 	const pinged = ms ? MS_TILE[ms.id] : null;
+	const ping = ms && pinged ? { key: ms.id, ...PING_AT[pinged] } : null;
 	return (
 		<div className="hd-dash">
-			{/* thin fixed top row: every project + the add-new control */}
-			<div className="hd-toprow">
+			<Instruments
+				instruments={w.instruments}
+				ping={ping}
+				ripple={
+					w.spot.kind === "signups"
+						? 0
+						: w.spot.kind === "payments" && w.toasts.length > 0
+							? 4
+							: null
+				}
+			/>
+
+			{/* thin fixed top row: every project + the add-new control. Below 640px
+			    the width goes where the story is (#103): the project the spotlight
+			    names keeps its card, the others stand as squares, and every card
+			    gets its four-letter stub back the moment nothing is focused. */}
+			<div className={`hd-toprow${focus ? "" : " hd-toprow-nofocus"}`}>
 				{w.projects.map((p) => (
 					<div
 						className={`hd-proj hd-proj-${p.status}${
@@ -850,6 +1101,12 @@ function Dash({ w }: { w: World }) {
 						<span className="hd-proj-head">
 							<span className={`lp-sq ${STATUS_SQ[p.status]}`} />
 							<span className="hd-proj-name">{p.name}</span>
+							{/* the stub is a rule rather than a table, so a fifth project
+							    needs no decision, and four letters keep shipnote and
+							    snapkit apart where two would not */}
+							<span className="hd-proj-stub">
+								{p.name.slice(0, 4).toUpperCase()}
+							</span>
 						</span>
 						<span className="hd-proj-chips">
 							{p.picks.map((pk, i) => (
@@ -882,85 +1139,6 @@ function Dash({ w }: { w: World }) {
 			</div>
 
 			{w.milestone ? <MilestoneSpot m={w.milestone} /> : <Spotlight w={w} />}
-
-			{/* essentials: waitlist, traffic trend, MRR */}
-			<div className="hd-tiles">
-				<Tile
-					etch="WAITLIST"
-					num={fmt(w.waitlist)}
-					ripple={w.spot.kind === "signups"}
-					ping={pinged === "waitlist" ? ping : null}
-				/>
-				<div
-					className={`hd-tile${pinged === "traffic" ? " hd-tile-ping" : ""}`}
-				>
-					{pinged === "traffic" && ping && <Ping key={ping} />}
-					<span className="hd-etch">TRAFFIC</span>
-					<div className="hd-tile-row">
-						<span
-							className={`hd-tile-num${
-								pinged === "traffic" ? " hd-tile-punch" : ""
-							}`}
-						>
-							{fmt(Math.round(w.rate * 60))}/min
-						</span>
-						<span className="hd-trend">
-							{w.trend.map((r, i) => (
-								<span
-									className="hd-trend-bar"
-									// biome-ignore lint/suspicious/noArrayIndexKey: fixed-length sample strip
-									key={i}
-									style={{
-										height: `${Math.max(8, (r / Math.max(...w.trend, 1)) * 100)}%`,
-									}}
-								/>
-							))}
-						</span>
-					</div>
-				</div>
-				<Tile
-					etch="MRR"
-					num={`€ ${fmt(w.mrr)}`}
-					ripple={w.spot.kind === "payments" && w.toasts.length > 0}
-					ping={pinged === "mrr" ? ping : null}
-				/>
-			</div>
-		</div>
-	);
-}
-
-/* #86: two rings off the tile that moved, the second trailing the first.
-   Deliberately not a full-bezel flash — a whole-panel strobe is a
-   photosensitivity concern, and reduced-motion suppresses it anyway, so half
-   the audience it was meant for would never see it. */
-function Ping() {
-	return (
-		<>
-			<span className="hd-ping" />
-			<span className="hd-ping hd-ping-late" />
-		</>
-	);
-}
-
-function Tile({
-	etch,
-	num,
-	ripple,
-	ping,
-}: {
-	etch: string;
-	num: string;
-	ripple?: boolean;
-	ping?: string | null;
-}) {
-	return (
-		<div className={`hd-tile${ping ? " hd-tile-ping" : ""}`}>
-			{ripple && <span className="hd-ripple hd-ripple-green" />}
-			{ping && <Ping key={ping} />}
-			<span className="hd-etch">{etch}</span>
-			<span className={`hd-tile-num${ping ? " hd-tile-punch" : ""}`}>
-				{num}
-			</span>
 		</div>
 	);
 }
@@ -1099,9 +1277,11 @@ function Spotlight({ w }: { w: World }) {
 					<span className="hd-tag-green">GROWING</span>
 				</div>
 				<span className="hd-spot-big hd-num">{fmt(w.waitlist)}</span>
-				<span className="hd-spot-sub">
-					strangers trusting {nm} with their email
-				</span>
+				{/* #95 caught this crediting email: shipnote wires analytics,
+				    database and auth, and never email. The waitlist is a custom
+				    analytics property, so the line names the project people signed up
+				    on rather than a tray it does not have. */}
+				<span className="hd-spot-sub">strangers signing up on {nm}</span>
 			</div>
 		);
 	}

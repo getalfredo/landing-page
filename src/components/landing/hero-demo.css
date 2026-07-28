@@ -213,13 +213,31 @@
 
 /* ---- dashboard: the darkest glass ---- */
 
+/* #103: the instruments stand in a left rail rather than a bottom row, so the
+   deploy sheet covers story text and nothing else. The sheet is 316px inset
+   14px from the glass, so its left edge stands 330px in from the glass's right
+   edge; a 208px rail plus the dash's 16px padding ends 224px in from the left,
+   which clears the sheet at every width this grid applies to. Lifting the
+   sheet above a full-width row instead clipped Payments out of the deploy
+   list, and reserving the row's width left a dead corner for the 64% of the
+   loop the sheet is closed. */
 .hd-dash {
-	display: flex;
-	flex-direction: column;
+	display: grid;
+	/* 208px is the rail at 1440. The second term is what the sheet leaves: it
+	   is 316px wide and inset 14px, and this grid track starts 16px in from the
+	   glass, so 346px of the dash belongs to the sheet whenever it is open. The
+	   rail takes the smaller of the two, which keeps it clear of the sheet at
+	   every width down to the 640px breakpoint instead of only at the wide end.
+	   A literal 208px overlaps by 11px between 641px and 652px. */
+	grid-template-columns: min(208px, calc(100% - 346px)) minmax(0, 1fr);
+	grid-template-rows: auto minmax(0, 1fr);
 	gap: 12px;
 	height: 100%;
 	padding: 16px;
 }
+/* the three children place themselves; each of them is only ever a child of
+   .hd-dash, and below 640px the dash goes back to a flex column and these are
+   inert */
 
 /* idle/empty spotlight variants center themselves */
 .hd-spot-idle {
@@ -239,6 +257,8 @@
 
 /* thin fixed top row: all projects */
 .hd-toprow {
+	grid-column: 1 / -1;
+	grid-row: 1;
 	display: flex;
 	gap: 8px;
 	flex-shrink: 0;
@@ -321,6 +341,15 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+/* the phone's four-letter stand-in for the name; the desktop never shows it */
+.hd-proj-stub {
+	display: none;
+	font-family: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	color: var(--paper);
+}
 /* statuses are shared square chips (.lp-sq, #76) — no glow bloom; the
    amber/red chips keep the demo's instrument blink */
 .hd-bezel .lp-sq-partial {
@@ -361,6 +390,8 @@
 
 /* the story spotlight */
 .hd-spot {
+	grid-column: 2;
+	grid-row: 2;
 	position: relative;
 	background: rgba(var(--paper-rgb), 0.03);
 	border: 1px solid rgba(var(--paper-rgb), 0.14);
@@ -450,12 +481,17 @@
 	color: var(--paper-soft);
 }
 
-/* essentials */
-.hd-tiles {
+/* ---- the instruments: one per integration tray, five ---- */
+
+/* the rail. Analytics takes the larger share because it carries the trend and
+   the waitlist under a rule; the other four hold one reading each. */
+.hd-instr {
+	grid-column: 1;
+	grid-row: 2;
 	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 8px;
-	flex-shrink: 0;
+	grid-template-rows: 1.4fr repeat(4, 1fr);
+	gap: 6px;
+	min-height: 0;
 }
 .hd-tile {
 	position: relative;
@@ -468,27 +504,110 @@
 	gap: 4px;
 	overflow: hidden;
 }
+.hd-instr-cell {
+	padding: 6px 10px;
+	gap: 2px;
+	justify-content: center;
+	min-height: 0;
+}
+.hd-instr-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.hd-instr-head .hd-etch,
+.hd-instr-reading,
+.hd-instr-custom .hd-etch {
+	font-size: 8px;
+	letter-spacing: 0.16em;
+}
+/* the reading's own name, under the tray's: the reader is told what kind of
+   figure this is before the figure */
+.hd-instr-reading {
+	opacity: 0.7;
+}
+.hd-instr-row {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 8px;
+}
 .hd-tile-num {
-	font-size: 18px;
+	font-size: 15px;
 	font-weight: 700;
 	letter-spacing: -0.01em;
 	font-variant-numeric: tabular-nums;
 }
-
-/* traffic tile trend + layout row */
-.hd-tile-row {
+/* the waitlist, a custom property of the analytics tray rather than a tray */
+.hd-instr-custom {
 	display: flex;
-	align-items: flex-end;
+	align-items: baseline;
 	justify-content: space-between;
-	gap: 10px;
+	gap: 8px;
+	padding-top: 3px;
+	border-top: 1px solid rgba(var(--paper-rgb), 0.1);
+}
+.hd-instr-sub {
+	font-size: 13px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+/* a label or a figure that does not fit says so by clipping, not by pushing
+   the cell taller and moving everything under it */
+.hd-instr-head .hd-etch,
+.hd-instr-reading,
+.hd-instr-cell .hd-tile-num {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* the two states, declared after the ink they override. A still number is a
+   wired tray; only a dash is not wired. */
+.hd-instr-unwired {
+	border-style: dashed;
+	background: none;
+}
+.hd-instr-unwired .hd-etch,
+.hd-instr-unwired .hd-tile-num,
+.hd-instr-unwired .hd-instr-sub {
+	color: var(--led-off);
+	font-weight: 400;
+}
+/* the four fixed pip slots: one per project, in deploy order */
+.hd-pips {
+	display: flex;
+	gap: 3px;
+	align-items: center;
+	flex-shrink: 0;
+}
+.hd-pips .lp-sq {
+	width: 6px;
+	height: 6px;
+}
+/* the capacity meter, under the connections ratio */
+.hd-meter {
+	display: block;
+	height: 3px;
+	border-radius: 2px;
+	background: rgba(var(--paper-rgb), 0.12);
+	overflow: hidden;
+	flex-shrink: 0;
+}
+.hd-meter-fill {
+	display: block;
+	height: 100%;
+	background: var(--green-text);
+	opacity: 0.75;
+	transition: width 0.3s ease;
 }
 .hd-trend {
 	display: flex;
 	align-items: flex-end;
 	gap: 2px;
-	height: 22px;
+	height: 16px;
 	flex: 1;
-	max-width: 90px;
+	max-width: 62px;
 }
 .hd-trend-bar {
 	flex: 1;
@@ -857,30 +976,129 @@
 	.hd-intspec {
 		display: none;
 	}
+	/* the sheet is a bottom sheet here, so it covered all five instruments and
+	   the spotlight at 78% of the glass. It now stops clear of the instrument
+	   block, which publishes its own bottom edge because its height is not a
+	   literal anyone should write down (#103). */
 	.hd-sheet {
 		top: auto;
 		left: 10px;
 		right: 10px;
 		bottom: 10px;
 		width: auto;
-		max-height: 78%;
+		max-height: calc(100% - var(--hd-rowbot, 289px) - 12px);
 		transform: translateY(120%);
 	}
 	.hd-sheet-in {
 		transform: translateY(0);
 	}
+
+	/* a 124px rail leaves the spotlight 124px, so the rail lies down: the
+	   instruments lead the glass, the project cards follow, the spotlight takes
+	   the rest. Leaving the cards above costs the sheet 174px, which is the
+	   difference between a deploy form with its button and one clipped at the
+	   third integration. */
+	.hd-dash {
+		display: flex;
+		flex-direction: column;
+	}
+	/* two columns, not four. The block is 260px wide at 390, so four cells give
+	   each one 62px, and CONNECTIONS clips to CONNECT while its ratio wraps to
+	   two lines. Two columns give 126px, which every label and every value sets
+	   in on one line. */
+	.hd-instr {
+		grid-template-columns: repeat(2, 1fr);
+		grid-template-rows: none;
+		grid-auto-rows: auto;
+		gap: 8px;
+		flex-shrink: 0;
+	}
+	.hd-instr-tray-0 {
+		grid-column: span 2;
+	}
+	.hd-instr-cell {
+		padding: 8px 10px;
+		gap: 3px;
+	}
+	.hd-instr-head .hd-etch,
+	.hd-instr-reading,
+	.hd-instr-custom .hd-etch {
+		font-size: 7px;
+		letter-spacing: 0.1em;
+	}
+
+	/* the project row holds one line by spending its width where the story is
+	   (#103). It was wrapping to three lines and 219px from t≈33 to teardown.
+	   The project the spotlight names keeps its card; the others stand as
+	   squares, and every card gets its stub back the moment nothing is
+	   focused, which is the whole teardown and the quiet phase. */
 	.hd-toprow {
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
 		min-height: 0;
+		gap: 6px;
 	}
 	.hd-proj {
-		min-width: 44%;
+		flex: 0 0 auto;
+		min-width: 0;
+		max-width: none;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		gap: 3px;
+		padding: 7px 4px;
+		overflow: hidden;
+		/* the card resizing is this shape's own cost, so it is drawn rather than
+		   snapped: the width moves with the story instead of jumping */
+		transition: flex-grow 0.35s ease;
 	}
+	.hd-proj-head {
+		gap: 5px;
+	}
+	.hd-proj-name,
+	.hd-proj-chips,
+	.hd-proj-state,
+	.hd-proj-stub {
+		display: none;
+	}
+	.hd-proj-focus {
+		flex: 1 1 0;
+		flex-direction: column;
+		align-items: stretch;
+		padding: 6px 8px;
+	}
+	.hd-proj-focus .hd-proj-name {
+		display: inline;
+		font-size: 11px;
+	}
+	.hd-proj-focus .hd-proj-chips {
+		display: flex;
+		flex-wrap: nowrap;
+		overflow: hidden;
+		gap: 2px;
+	}
+	/* snapkit wires all five trays, and five chips at the desktop size run past
+	   the focused card at 390 and at 360. The chip carries two letters, so it
+	   shrinks without losing anything, and the squares beside it give up their
+	   padding so the focused card gets the width. */
+	.hd-proj-focus .hd-chip {
+		font-size: 7px;
+		padding: 1px 3px;
+	}
+	.hd-toprow-nofocus .hd-proj {
+		flex: 1 1 0;
+	}
+	.hd-toprow-nofocus .hd-proj-stub {
+		display: inline;
+	}
+	.hd-plus-label {
+		display: none;
+	}
+	.hd-plus {
+		flex: 0 0 28px;
+	}
+
 	.hd-spot-big {
 		font-size: 20px;
-	}
-	.hd-tiles {
-		gap: 6px;
 	}
 }
 
