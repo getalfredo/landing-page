@@ -50,7 +50,10 @@ export function SheetRow({ w }: { w: World }) {
 			const box = el.getBoundingClientRect();
 			const g = glass.getBoundingClientRect();
 			glass.style.setProperty("--hds-rowh", `${Math.round(box.height)}px`);
-			glass.style.setProperty("--hds-rowtop", `${Math.round(box.top - g.top)}px`);
+			glass.style.setProperty(
+				"--hds-rowtop",
+				`${Math.round(box.top - g.top)}px`,
+			);
 			glass.style.setProperty(
 				"--hds-rowbot",
 				`${Math.round(box.bottom - g.top)}px`,

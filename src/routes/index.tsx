@@ -27,6 +27,14 @@ import { Showcase } from "#/components/landing/showcase";
 // instruments and one of three answers to the sheet covering them, dev builds
 // only. ?sheet=live mounts the row with the sheet unchanged, which is the
 // baseline. Remove with src/components/prototype/sheet-clearance.tsx.
+// PROTOTYPE (wayfinder #103 round 2): ?proj=stubs|names|focus reshapes the
+// project row below 640px, inside the rail glass the dev picked.
+// Remove with src/components/prototype/phone-projects.tsx.
+import {
+	PhoneProjects,
+	ProjSwitcher,
+	useProjPass,
+} from "#/components/prototype/phone-projects";
 import {
 	SheetRow,
 	SheetSwitcher,
@@ -66,14 +74,25 @@ function LandingPage() {
 	// baseline too, since the collision only exists once the instruments are
 	// five (#101).
 	const [sheet, setSheet, sheetActive] = useSheetPass();
+	// PROTOTYPE (wayfinder #103 round 2): project-row take. ?proj= alone mounts
+	// the rail glass, since that is the context the row is judged in.
+	const [proj, setProj, projActive] = useProjPass();
+	const glass = sheet ?? (projActive ? "rail" : null);
 	return (
 		<div className="lp" style={consoleCssVars}>
 			<Header />
 			<Minimap />
 			<main>
 				<Hero
-					tiles={sheetActive ? (w) => <SheetRow w={w} /> : undefined}
-					glassClass={sheet ? sheetClass(sheet) : undefined}
+					tiles={
+						sheetActive || projActive ? (w) => <SheetRow w={w} /> : undefined
+					}
+					cards={
+						proj
+							? (w, focus) => <PhoneProjects w={w} focus={focus} take={proj} />
+							: undefined
+					}
+					glassClass={glass ? sheetClass(glass) : undefined}
 				/>
 				<DayOne />
 				<Showcase />
@@ -102,7 +121,10 @@ function LandingPage() {
 			{sim !== null && <SimSwitcher current={sim} onChange={setSim} />}
 			{/* #103: the sheet bar shows only once ?sheet= is in the URL, and stays
 			    up on the baseline so it can be cycled back to. */}
-			{sheetActive && <SheetSwitcher current={sheet} onChange={setSheet} />}
+			{sheetActive && !projActive && (
+				<SheetSwitcher current={sheet} onChange={setSheet} />
+			)}
+			{projActive && <ProjSwitcher current={proj} onChange={setProj} />}
 			{/* #52 (variant c "Hold"): waitlist submit keycap mirrors Enter. */}
 			<KeycapCoupling />
 		</div>

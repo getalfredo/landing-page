@@ -12,9 +12,11 @@ import { WaitlistForm } from "#/components/landing/waitlist-form";
 // Both come out with the prototypes.
 export function Hero({
 	tiles,
+	cards,
 	glassClass,
 }: {
 	tiles?: (w: World) => ReactNode;
+	cards?: (w: World, focus: string | null) => ReactNode;
 	glassClass?: string;
 }) {
 	return (
@@ -34,7 +36,7 @@ export function Hero({
 				<WaitlistForm source="hero" />
 			</div>
 			<div className="mt-16 lg:mt-32">
-				<HeroDemo tiles={tiles} glassClass={glassClass} />
+				<HeroDemo tiles={tiles} cards={cards} glassClass={glassClass} />
 			</div>
 			{/* #68: the sprawl contrast as an inert caption scoring the demo,
 			    page-level typography outside the bezel */}

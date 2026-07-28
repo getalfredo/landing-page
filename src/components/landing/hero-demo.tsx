@@ -610,6 +610,7 @@ const BAR_SEGS = [
 export const __story = {
 	CH,
 	INTEGRATIONS,
+	STATUS_SQ,
 	VIEW_RATES,
 	WAITLIST_RATE,
 	PAYMENTS,
@@ -624,9 +625,11 @@ export const __story = {
 
 export function HeroDemo({
 	tiles,
+	cards,
 	glassClass,
 }: {
 	tiles?: (w: World) => ReactNode;
+	cards?: (w: World, focus: string | null) => ReactNode;
 	glassClass?: string;
 }) {
 	const [now, setNow] = useState(0);
@@ -676,7 +679,7 @@ export function HeroDemo({
 			{/* the simulated screen: pure theater, hidden from the tree */}
 			<div className="hd-glass" aria-hidden="true">
 				<div className={`hd-full${glassClass ? ` ${glassClass}` : ""}`}>
-					<Dash w={w} tiles={tiles} />
+					<Dash w={w} tiles={tiles} cards={cards} />
 					<div className={`hd-sheet${w.form ? " hd-sheet-in" : ""}`}>
 						{w.form && <DeployForm form={w.form} />}
 					</div>
@@ -849,7 +852,15 @@ function DeployForm({ form }: { form: NonNullable<World["form"]> }) {
 
 /* ---------------------------------------------------------- dashboard -- */
 
-function Dash({ w, tiles }: { w: World; tiles?: (w: World) => ReactNode }) {
+function Dash({
+	w,
+	tiles,
+	cards,
+}: {
+	w: World;
+	tiles?: (w: World) => ReactNode;
+	cards?: (w: World, focus: string | null) => ReactNode;
+}) {
 	// #47 legibility: the project card the spotlight is talking about lights
 	// a focus link, so the eye connects card ↔ story; suppressed during
 	// milestone beats and never fighting the red DOWN state.
@@ -862,53 +873,57 @@ function Dash({ w, tiles }: { w: World; tiles?: (w: World) => ReactNode }) {
 	return (
 		<div className="hd-dash">
 			{/* thin fixed top row: every project + the add-new control */}
-			<div className="hd-toprow">
-				{w.projects.map((p) => (
-					<div
-						className={`hd-proj hd-proj-${p.status}${
-							p.name === focus ? " hd-proj-focus" : ""
-						}`}
-						key={p.name}
-					>
-						{p.ripple && (
-							<span
-								className={`hd-ripple hd-ripple-${p.ripple.color}`}
-								key={p.ripple.key}
-							/>
-						)}
-						<span className="hd-proj-head">
-							<span className={`lp-sq ${STATUS_SQ[p.status]}`} />
-							<span className="hd-proj-name">{p.name}</span>
-						</span>
-						<span className="hd-proj-chips">
-							{p.picks.map((pk, i) => (
+			{cards ? (
+				cards(w, focus)
+			) : (
+				<div className="hd-toprow">
+					{w.projects.map((p) => (
+						<div
+							className={`hd-proj hd-proj-${p.status}${
+								p.name === focus ? " hd-proj-focus" : ""
+							}`}
+							key={p.name}
+						>
+							{p.ripple && (
 								<span
-									className={`hd-chip${i < p.lit ? " hd-chip-lit" : ""}`}
-									key={INTEGRATIONS[pk].id}
-								>
-									{INTEGRATIONS[pk].chip}
-								</span>
-							))}
-						</span>
-						<span className="hd-proj-state hd-etch">
-							{p.status === "prov"
-								? "WIRING…"
-								: p.status === "down"
-									? "DOWN"
-									: p.status === "off"
-										? "RETIRED"
-										: "LIVE"}
-						</span>
+									className={`hd-ripple hd-ripple-${p.ripple.color}`}
+									key={p.ripple.key}
+								/>
+							)}
+							<span className="hd-proj-head">
+								<span className={`lp-sq ${STATUS_SQ[p.status]}`} />
+								<span className="hd-proj-name">{p.name}</span>
+							</span>
+							<span className="hd-proj-chips">
+								{p.picks.map((pk, i) => (
+									<span
+										className={`hd-chip${i < p.lit ? " hd-chip-lit" : ""}`}
+										key={INTEGRATIONS[pk].id}
+									>
+										{INTEGRATIONS[pk].chip}
+									</span>
+								))}
+							</span>
+							<span className="hd-proj-state hd-etch">
+								{p.status === "prov"
+									? "WIRING…"
+									: p.status === "down"
+										? "DOWN"
+										: p.status === "off"
+											? "RETIRED"
+											: "LIVE"}
+							</span>
+						</div>
+					))}
+					<div
+						className={`hd-proj hd-plus${w.plusActive ? " hd-plus-active" : ""}`}
+					>
+						{w.plusRing && <span className="hd-ripple hd-ripple-green" />}
+						<span className="hd-plus-sign">+</span>
+						<span className="hd-plus-label">new project</span>
 					</div>
-				))}
-				<div
-					className={`hd-proj hd-plus${w.plusActive ? " hd-plus-active" : ""}`}
-				>
-					{w.plusRing && <span className="hd-ripple hd-ripple-green" />}
-					<span className="hd-plus-sign">+</span>
-					<span className="hd-plus-label">new project</span>
 				</div>
-			</div>
+			)}
 
 			{w.milestone ? <MilestoneSpot m={w.milestone} /> : <Spotlight w={w} />}
 

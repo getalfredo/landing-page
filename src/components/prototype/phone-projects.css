@@ -1,0 +1,156 @@
+/* PROTOTYPE — throwaway (wayfinder #103, round 2). Three shapes for the
+   project row below 640px, over one markup. Remove with phone-projects.tsx.
+
+   Above 640px nothing here applies except hiding the stub, so every take is
+   the shipped desktop row and the rail take #103 picked is unaffected. */
+
+.php-stub {
+	display: none;
+	font-family: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	color: var(--paper);
+}
+
+@media (max-width: 640px) {
+	/* the shared floor: one line, no wrap, and the cards share it evenly. The
+	   shipped rule is flex-wrap: wrap with min-width 44%, which is what puts
+	   the row on three lines. */
+	.php {
+		flex-wrap: nowrap;
+		min-height: 0;
+	}
+	.php .hd-proj {
+		flex: 1 1 0;
+		min-width: 0;
+		max-width: none;
+		padding: 6px 8px;
+		gap: 3px;
+	}
+	.php .hd-proj-name {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	/* --------------------------------------------------- A — stubs ------ */
+	/* Every project keeps a slot and the add-new control keeps its place, so
+	   the row reads as the same object it is on the desktop. The name is the
+	   price: four letters carry it, and the full name is one line down in the
+	   spotlight, which names the project it is talking about anyway. */
+	.php-stubs .hd-proj-name,
+	.php-stubs .hd-proj-chips,
+	.php-stubs .hd-proj-state {
+		display: none;
+	}
+	.php-stubs .php-stub {
+		display: inline;
+	}
+	.php-stubs .hd-proj {
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		padding: 7px 6px;
+	}
+	.php-stubs .hd-proj-head {
+		gap: 5px;
+	}
+	.php-stubs .hd-plus-label {
+		display: none;
+	}
+	.php-stubs .hd-plus {
+		flex: 0 0 34px;
+	}
+
+	/* --------------------------------------------------- B — scroll ----- */
+	/* Nothing is dropped. The cards keep the width they need, the row runs off
+	   the right edge, and the card the spotlight is talking about is scrolled
+	   into view. The price is that the row is no longer a census: a reader who
+	   does not swipe never sees the whole fleet, which is the one thing the
+	   section is arguing. The right edge fades so the row reads as continuing
+	   rather than ending. */
+	.php-scroll {
+		overflow-x: auto;
+		scrollbar-width: none;
+		mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+	}
+	.php-scroll::-webkit-scrollbar {
+		display: none;
+	}
+	.php-scroll .hd-proj {
+		flex: 0 0 auto;
+		width: 126px;
+		padding: 8px 11px;
+	}
+	.php-scroll .hd-plus {
+		width: 110px;
+	}
+
+	/* --------------------------------------------------- C — focus ------ */
+	/* The width goes where the story is. The project the spotlight is talking
+	   about keeps the whole card, name, chips and state, and the others fall
+	   back to a stub. The card the reader is being told about is the one that
+	   is legible, and the rest hold their place in the row. */
+	.php-focus .hd-proj {
+		flex: 0 0 auto;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		padding: 7px 6px;
+		overflow: hidden;
+	}
+	.php-focus .hd-proj-name,
+	.php-focus .hd-proj-chips,
+	.php-focus .hd-proj-state,
+	.php-focus .php-stub {
+		display: none;
+	}
+	/* four stubs at 55px plus the add-new control leave the focused card 8px
+	   of the 260px row, so the ones the story is not on give up their letters
+	   too and stand as a lit square. They get them back the moment nothing is
+	   focused, which is the whole teardown and the quiet phase. */
+	.php-focus .hd-proj {
+		min-width: 0;
+	}
+	.php-nofocus.php-focus .php-stub {
+		display: inline;
+	}
+	.php-nofocus.php-focus .hd-proj {
+		flex: 1 1 0;
+		padding: 7px 6px;
+	}
+	.php-focus .php-focused {
+		flex: 1 1 0;
+		min-width: 0;
+		flex-direction: column;
+		align-items: stretch;
+		justify-content: center;
+		padding: 6px 8px;
+	}
+	.php-focus .php-focused .hd-proj-chips {
+		flex-wrap: nowrap;
+		overflow: hidden;
+	}
+	.php-focus .php-focused .hd-proj-name {
+		display: inline;
+		font-size: 11px;
+	}
+	.php-focus .php-focused .hd-proj-chips {
+		display: flex;
+	}
+	.php-focus .php-focused .php-stub {
+		display: none;
+	}
+	.php-focus .hd-plus-label {
+		display: none;
+	}
+	.php-focus .hd-plus {
+		flex: 0 0 34px;
+	}
+	/* the card resizing is the take's own cost, so it is drawn rather than
+	   snapped: the width moves with the story instead of jumping */
+	.php-focus .hd-proj {
+		transition: flex-grow 0.35s ease;
+	}
+}
