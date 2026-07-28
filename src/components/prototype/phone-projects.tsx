@@ -4,9 +4,10 @@
 // says otherwise, and every take is judged inside it.
 //
 // The question: on a phone the row wraps. Four project cards plus the add-new
-// control need three lines at 390, so the row grows from 64px to 174px as the
-// cast arrives, pushing everything under it down the glass twice per loop. The
-// dev's rule is that the row stays one line.
+// control need three lines at 390 and at 360, so the row grows from 76px to
+// 159px and then to 219px as the cast arrives. It pushes everything under it
+// down the glass twice per loop. The dev's rule is that the row stays one
+// line.
 //
 // The arithmetic that shapes all three takes: the glass is 292px wide at a
 // 390px viewport, so the row has 260px. Five slots at 8px gaps leave 52px
