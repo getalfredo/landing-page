@@ -1,8 +1,15 @@
 // @vitest-environment jsdom
 //
-// #85 guard: the page has one thing moving on its own. These tests hold the
-// surfaces that used to auto-advance to a resting state that only a reader's
-// click or keypress moves.
+// #85 guard: the three surfaces #85 stopped, held at rest.
+//
+// This file used to open by claiming the page has one thing moving on its own.
+// That was #85's rule, and #94 deleted it: the dev looked at all twelve
+// auto-advancing surfaces in isolation and kept every one, so no page-wide
+// rule replaces it and a future animation gets judged on the page as it
+// stands. What survives is what #85 removed, which is what these tests hold.
+// The wiring loops rest on their posters and the intent switchboard waits to
+// be clicked, both by click rather than by rule. A deleted `setInterval` is
+// invisible to later review, which is why they need a test at all.
 //
 // The setup-tax ledger is no longer one of them. #98 reversed #85 for that
 // surface by the dev's decision, so its auto-switch is held here as the
