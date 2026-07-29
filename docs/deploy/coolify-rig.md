@@ -17,13 +17,19 @@ phase 6 is the handoff config for the real app (do not do it in this ticket).
 
 Fill these and hand them back so the ticket resolution can record them:
 
-- Domain: `__________` (the owned domain / subdomain this ships to)
+- Domain: `getalfredo.com`
 - Hetzner box public IP: `__________`
 - Coolify app name: `__________`
 - Coolify project / environment: `__________`
 - Persistent volume mount path: `/data`
-- Deploy trigger: `__________` (push-to-deploy on `main`, or manual "Deploy" button)
-- Live URL (hello-world proof): `https://__________`
+- Deploy trigger: **push-to-deploy on `main`**
+- Live URL: `https://getalfredo.com`
+
+The domain and the trigger are observed rather than read off the Coolify panel
+(wayfinder #107 housekeeping). Pushing `main` put the new build live without
+anyone touching a button, and the response was byte-identical to a local
+`bun run build` of the same commit. The three blanks above still need someone
+with the panel open.
 
 ---
 
