@@ -9,6 +9,14 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
+# The deploy is this repo's only automated pipeline, so it is where the tests
+# run (#107 left "nothing runs this in CI" on the table). A push to main builds
+# this image, so a red suite stops the deploy instead of shipping.
+#
+# The order matters. src/routes/served-html.test.ts boots .output/server/index.mjs
+# and reads real responses, and it skips itself when .output is absent. Run it
+# before the build and the SSR half of the guard passes by doing nothing.
+RUN npm run test
 
 FROM node:24-slim
 WORKDIR /app
