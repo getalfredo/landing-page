@@ -1,6 +1,6 @@
 # Alfredo Landing Page
 
-The marketing page for Alfredo: one dashboard for every self-hosted project. This glossary holds the product's coined vocabulary. The coined set deliberately stops at three terms; everything else on the page is plain English. Page copy and demo pixels stay plain too — coined nouns appear on the page only inside the glossary section (wayfinder #34).
+The marketing page for Alfredo: one dashboard for every self-hosted project. This glossary holds the product's coined vocabulary. The coined set deliberately stops at three terms; everything else on the page is plain English. Ripple scope differs per term. HQ is the brand noun and appears across the whole page, demo pixels included (wayfinder #17). Porter and Tray stay glossary-local: page copy and demo pixels keep plain English, and these two nouns appear only inside the glossary section (wayfinder #34).
 
 ## Language
 

@@ -68,8 +68,8 @@ export function LoadBar({ lit, segs = 10 }: { lit: number; segs?: number }) {
 
 export function ConsoleFrame({
 	mode,
-	brand = "CONSOLE",
-	refrain = "ONE BOX · ONE CONSOLE · N PROJECTS",
+	brand = "HQ",
+	refrain = "YOUR SERVERS · ONE HQ · N PROJECTS",
 	children,
 }: {
 	mode: string;

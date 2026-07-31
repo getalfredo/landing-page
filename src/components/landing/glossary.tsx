@@ -7,8 +7,9 @@
 // collapsed behind an opt-in pill (#49): a reader who never clicks never
 // learns how Alfredo works, and how it works is the self-hoster's actual
 // question. And the copy is no longer frozen by #34: each term now also states
-// its technical counterpart. The #34 ripple rule still holds — the coined
-// nouns appear only inside this section and never leak upward into the page.
+// its technical counterpart. The #34 ripple rule still holds for Porter and
+// Tray — they appear only inside this section. HQ is the page-wide brand
+// noun (#17) and appears above freely.
 //
 // Slot is unchanged: last before "Get in" (the final CTA). This is waypoint
 // `07 UNDER THE HOOD`, with the final CTA at `08 GET IN` (minimap + final-cta
