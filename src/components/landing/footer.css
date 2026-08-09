@@ -1,84 +1,26 @@
-/* LIVE meter strip (wayfinder #50, variant C) inside the #32 nameplate
-   footer. Consumes the shared console tokens (var(--…) set on the .lp root);
-   the lp-dotblink keyframe lives in landing.css. Where the showcase etches
-   SIMULATED FEED and dims, this lights — same etch family, opposite energy. */
+/* Waitlist counter in the #32 nameplate footer's hairline row. Consumes the
+   shared console tokens (var(--…) set on the .lp root). The line sits where
+   the 9px microprint used to run but reads at etch size, and the number
+   lights larger still in display green. */
 
-.lp-meter {
-	/* seated in the nameplate: wordmark above, hairline row below */
-	margin: 56px 0 8px;
-	box-sizing: border-box;
-	padding: 22px 28px;
-	border: 1px solid var(--seam);
-	border-radius: 14px;
-	background: linear-gradient(180deg, var(--panel) 0%, var(--surface) 100%);
-	display: flex;
-	align-items: center;
-	gap: 28px 44px;
-	flex-wrap: wrap;
-}
-.lp-meter-live {
-	color: var(--green-text);
-	text-shadow: 0 0 10px var(--green-glow);
-	font-variant-numeric: tabular-nums;
-}
-.lp-meter-led {
-	flex: none;
-	width: 7px;
-	height: 7px;
-	border-radius: 50%;
-	background: var(--led);
-	box-shadow: 0 0 9px var(--led-glow);
-	animation: lp-dotblink 1.6s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-	.lp-meter-led {
-		animation: none;
-	}
-}
-.lp-meter-cap {
+.lp-waitlist-line {
+	font-size: 13px;
 	display: inline-flex;
-	align-items: center;
-	gap: 9px;
-	padding-right: 28px;
-	border-right: 1px solid var(--seam);
+	align-items: baseline;
+	gap: 0.4em;
 }
-.lp-meter-cap .lp-meter-live {
-	font-size: 11px;
-}
-.lp-meter-cell {
-	display: inline-flex;
-	flex-direction: column;
-	gap: 7px;
-}
-.lp-meter-label {
-	font-size: 9px;
-	opacity: 0.75;
-}
-.lp-meter-value {
+.lp-waitlist-count {
 	font-family: "IBM Plex Mono", monospace;
 	font-size: 19px;
 	line-height: 1;
 	color: var(--green-text);
-	text-shadow: 0 0 14px var(--green-glow);
+	text-shadow: 0 0 10px var(--green-glow);
 	font-variant-numeric: tabular-nums;
 }
-/* #91: a cell with nothing measured behind it dashes in unlit ink, so a dead
-   readout cannot be mistaken for a real value. Replaces .lp-meter-word, which
-   styled the retired SERVED FROM · ONE VPS cell. */
-.lp-meter-nosignal {
+/* #91 honesty rule, carried over from the retired meter strip: a readout with
+   nothing measured behind it dashes in unlit ink, so a dead reading cannot be
+   mistaken for a real value. */
+.lp-waitlist-nosignal {
 	color: var(--paper-soft);
 	text-shadow: none;
-}
-@media (max-width: 640px) {
-	.lp-meter {
-		margin: 44px 0 4px;
-		padding: 18px 20px;
-		gap: 18px 28px;
-	}
-	.lp-meter-cap {
-		padding-right: 18px;
-	}
-	.lp-meter-value {
-		font-size: 16px;
-	}
 }

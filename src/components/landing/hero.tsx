@@ -4,6 +4,7 @@
 // targets #waitlist.
 import { CyclingWord } from "#/components/landing/cycling-word";
 import { HeroDemo } from "#/components/landing/hero-demo";
+import { WaitlistCells } from "#/components/landing/waitlist-cells";
 import { WaitlistForm } from "#/components/landing/waitlist-form";
 
 export function Hero() {
@@ -20,8 +21,12 @@ export function Hero() {
 				and analytics already configured and running. Every project you add is
 				watched from one place.
 			</p>
+			<p className="lp-sub">
+				<strong>Free · Open Source · Self-hosted</strong>
+			</p>
 			<div className="lp-hero-cta" id="waitlist">
-				<WaitlistForm source="hero" />
+				<WaitlistForm source="hero" showNote={false} />
+				<WaitlistCells />
 			</div>
 			<div className="mt-16 lg:mt-32">
 				<HeroDemo />

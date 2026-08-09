@@ -57,9 +57,13 @@ function errorLine(kind: ErrorKind, retryAfter?: number): string {
 export function WaitlistForm({
 	source,
 	trackCta,
+	showNote = true,
 }: {
 	source: string;
 	trackCta?: boolean;
+	// The hero mounts the fill grid right under the form, so it drops the
+	// closing ONE EMAIL note; the consentText field still posts either way.
+	showNote?: boolean;
 }) {
 	const [state, setState] = useState<FormState>({ phase: "idle" });
 	const [email, setEmail] = useState("");
@@ -265,7 +269,7 @@ export function WaitlistForm({
 					{shownError}
 				</p>
 			)}
-			<p className="wf-consent">{CONSENT_TEXT}</p>
+			{showNote && <p className="wf-consent">{CONSENT_TEXT}</p>}
 		</form>
 	);
 }
