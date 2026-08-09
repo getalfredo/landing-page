@@ -15,37 +15,32 @@ export type IntentKey = "health" | "activity" | "money" | "mail";
 export const INTENT_ITEMS: {
 	key: IntentKey;
 	name: string;
-	etch: string;
 	services: string;
 	line: string;
 }[] = [
 	{
 		key: "health",
 		name: "Health",
-		etch: "HEALTH",
 		services: "UPTIME KUMA + SENTRY",
-		line: "Uptime and errors from every project in one view. Know something broke before the first user does.",
+		line: "Uptime and errors from every project in one view.",
 	},
 	{
 		key: "activity",
 		name: "Activity",
-		etch: "ACTIVITY",
 		services: "UMAMI + BETTER-AUTH + GITHUB",
-		line: "Traffic, signups and stars across every project, the moment they move.",
+		line: "Traffic, signups and stars across every project.",
 	},
 	{
 		key: "money",
-		name: "Money",
-		etch: "MONEY",
+		name: "Revenue",
 		services: "CREEM",
-		line: "Every project's revenue in one place. A failed charge pings you before the customer does.",
+		line: "Every project's revenue in one place.",
 	},
 	{
 		key: "mail",
-		name: "Mail",
-		etch: "MAIL",
+		name: "Messages",
 		services: "POSTMARK",
-		line: "Every mail your projects send, and the bounce that needs a second look.",
+		line: "Every mail your projects send and receive.",
 	},
 ];
 
@@ -402,7 +397,7 @@ export function MailIntentPanel() {
 	return (
 		<div className="scp-win">
 			<div className="scp-win-head">
-				<span className="scp-etch">MAIL · POSTMARK</span>
+				<span className="scp-etch">MESSAGES · POSTMARK</span>
 				<span className="scp-tag-amber">1 BOUNCED</span>
 			</div>
 			<div className="scp-stats">

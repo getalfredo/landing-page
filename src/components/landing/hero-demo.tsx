@@ -862,10 +862,27 @@ export function HeroDemo() {
 			aria-label="Alfredo HQ demo: a simulated stretch of indie projects deploying and running on one dashboard"
 			style={{ ...consoleCssVars, "--tod-glow": glow } as CSSProperties}
 		>
+			{/* browser chrome: window dots, the HQ's address, and the #53 wall
+			    clock, which stays on the bar as a menu-bar clock */}
 			<div className="hd-btop" aria-hidden="true">
-				<span className="hd-etch">ALFREDO OS 0.1</span>
-				<span className="hd-etch">HQ / LIVE</span>
-				<span className="hd-etch">{hhmm ?? "--:--"}</span>
+				<span className="hd-btop-dots">
+					<span className="hd-btop-dot hd-dot-close" />
+					<span className="hd-btop-dot hd-dot-min" />
+					<span className="hd-btop-dot hd-dot-zoom" />
+				</span>
+				<span className="hd-btop-address">
+					<svg
+						className="hd-btop-lock"
+						width="8"
+						height="10"
+						viewBox="0 0 8 10"
+						fill="currentColor"
+					>
+						<path d="M1.6 4V3a2.4 2.4 0 0 1 4.8 0v1h.9c.4 0 .7.3.7.7v4.6c0 .4-.3.7-.7.7H.7a.7.7 0 0 1-.7-.7V4.7c0-.4.3-.7.7-.7h.9Zm1.1 0h2.6V3a1.3 1.3 0 0 0-2.6 0v1Z" />
+					</svg>
+					<span className="hd-btop-url">getalfredo.com</span>
+				</span>
+				<span className="hd-etch hd-btop-clock">{hhmm ?? "--:--"}</span>
 			</div>
 
 			{/* the simulated screen: pure theater, hidden from the tree */}

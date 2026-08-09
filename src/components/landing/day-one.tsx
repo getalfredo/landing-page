@@ -153,14 +153,13 @@ export function DayOne() {
 			<p className="lp-body">You have an idea. Then the setup starts.</p>
 			<SetupTaxLedger />
 			<p className="lp-body">
-				You have built all of this before, and you will build it again. Or you
-				rent it from five managed services and pay five bills for something you
-				do not own.
+				It's annoying to setup the same services every time you start a new
+				project.
 			</p>
 			<p className="lp-payoff">
 				<strong>
-					<span className="lp-accent">Alfredo</span> wires all of it once, on
-					your own server.
+					<span className="lp-accent">Alfredo</span> connects all of it once,
+					with the click of a button.
 				</strong>{" "}
 				Your next project is live in minutes.
 			</p>
@@ -169,6 +168,7 @@ export function DayOne() {
 				poster="/generated/wiring-patchbay-poster.jpg"
 				reducedSrc="/generated/wiring-patchbay-reduced-motion.jpg"
 				label="Alfredo wiring loop: services are wired at deploy, reused across projects"
+				stopAtEnd
 			/>
 		</section>
 	);

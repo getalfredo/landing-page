@@ -129,7 +129,7 @@ function DashboardStrip() {
 			</div>
 			<div style={{ display: "flex", gap: 14 }}>
 				<MockTile label="TRAFFIC" num="48.2k" note="req · 4 apps" />
-				<MockTile label="MAIL" num="1,204" note="sent · 3 bounced" />
+				<MockTile label="MESSAGES" num="1,204" note="sent · 3 bounced" />
 				<MockTile label="PAYMENTS" num="€ 2,410" note="top: invoicer" />
 				<MockTile label="ERRORS" num="2" note="1 new today" />
 			</div>

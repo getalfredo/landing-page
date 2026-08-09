@@ -62,13 +62,9 @@ export function Showcase() {
 				are the views you get on day one instead, across every project you run.
 			</p>
 
+			{/* no top or bottom bezel bar: the app frame stands alone, and each
+			    panel carries its own SIMULATED FEED etch (#15 honesty rule) */}
 			<div className="wsi-bezel">
-				<div className="wsi-bezel-top">
-					<span className="scp-etch">ALFREDO OS 0.1</span>
-					<span className="scp-etch">HQ / {active?.etch ?? ""}</span>
-					<span className="scp-etch">SIMULATED DATA</span>
-				</div>
-
 				<div className="wsi-app">
 					<div className="wsi-menu" role="tablist" aria-label="HQ views">
 						{INTENT_ITEMS.map((item, idx) => {
@@ -117,12 +113,6 @@ export function Showcase() {
 							<p className="wsi-caption">{active?.line ?? ""}</p>
 						</div>
 					</div>
-				</div>
-
-				<div className="wsi-bezel-bottom">
-					<span className="scp-etch wsi-microprint">
-						YOUR SERVERS · ONE HQ · N PROJECTS
-					</span>
 				</div>
 			</div>
 		</section>

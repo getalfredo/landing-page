@@ -32,14 +32,58 @@
 
 /* ---- the bezel: framed hard against the page ---- */
 
+/* browser chrome: dots left, address pill dead center, clock right — a grid
+   so the pill stays centered regardless of how the sides differ in width */
 .hd-btop {
 	background: var(--panel);
 	border: 1px solid rgba(var(--paper-rgb), 0.18);
 	border-bottom: none;
 	border-radius: 14px 14px 0 0;
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	padding: 8px 24px;
+}
+.hd-btop-dots {
 	display: flex;
-	justify-content: space-between;
-	padding: 10px 24px;
+	gap: 7px;
+}
+.hd-btop-dot {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+}
+/* the mac window controls, named for what they do, muted to the demo palette */
+.hd-dot-close {
+	background: rgba(var(--red-rgb), 0.7);
+}
+.hd-dot-min {
+	background: rgba(var(--amber-rgb), 0.7);
+}
+.hd-dot-zoom {
+	background: rgba(var(--green-rgb), 0.7);
+}
+.hd-btop-address {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 3px 16px;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.3);
+	border: 1px solid rgba(var(--paper-rgb), 0.14);
+	color: var(--paper-soft);
+}
+.hd-btop-lock {
+	opacity: 0.65;
+	flex: none;
+}
+.hd-btop-url {
+	font-family: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
+	font-size: 11px;
+	letter-spacing: 0.04em;
+}
+.hd-btop-clock {
+	justify-self: end;
 }
 .hd-glass {
 	border: 1px solid rgba(var(--paper-rgb), 0.18);

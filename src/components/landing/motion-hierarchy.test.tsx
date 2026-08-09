@@ -152,9 +152,11 @@ describe("the intent switchboard", () => {
 		vi.advanceTimersByTime(30_000);
 		expect(health.getAttribute("aria-selected")).toBe("true");
 
-		fireEvent.click(screen.getByRole("tab", { name: /Money/ }));
+		fireEvent.click(screen.getByRole("tab", { name: /Revenue/ }));
 		expect(
-			screen.getByRole("tab", { name: /Money/ }).getAttribute("aria-selected"),
+			screen
+				.getByRole("tab", { name: /Revenue/ })
+				.getAttribute("aria-selected"),
 		).toBe("true");
 		expect(health.getAttribute("aria-selected")).toBe("false");
 	});

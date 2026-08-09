@@ -16,11 +16,15 @@ export function LoopAnchor({
 	poster,
 	reducedSrc,
 	label,
+	stopAtEnd = false,
 }: {
 	src: string;
 	poster: string;
 	reducedSrc: string;
 	label: string;
+	// Play once and hold the last frame so the reader can examine the end
+	// state (the patch-bay video); default keeps the looping behavior.
+	stopAtEnd?: boolean;
 }) {
 	const reduced = usePrefersReducedMotion();
 	const videoRef = useRef<HTMLVideoElement>(null);
@@ -54,7 +58,7 @@ export function LoopAnchor({
 					poster={poster}
 					preload="metadata"
 					muted
-					loop
+					loop={!stopAtEnd}
 					playsInline
 					aria-label={label}
 					onPlay={() => setPlaying(true)}

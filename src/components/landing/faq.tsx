@@ -15,7 +15,7 @@ import { Waypoint } from "#/components/landing/waypoint";
 
 const QA: { q: string; a: React.ReactNode }[] = [
 	{
-		q: "What exactly does Alfredo wire?",
+		q: "Which services does Alfredo integrate with?",
 		a: (
 			<>
 				Alfredo starts with Umami for analytics, Postmark for email, Convex for
@@ -28,9 +28,9 @@ const QA: { q: string; a: React.ReactNode }[] = [
 		q: "How does it work?",
 		a: (
 			<>
-				When you deploy a project, Alfredo creates the keys and config each
-				integration needs and wires them in automatically. You never copy a
-				secret into a .env file again.
+				When you deploy a project, Alfredo starts the required docker containers,
+				creates the keys and config each integration needs and connects them
+				automatically.
 			</>
 		),
 	},
@@ -39,7 +39,7 @@ const QA: { q: string; a: React.ReactNode }[] = [
 		a: (
 			<>
 				On your own server. Any VPS you can SSH into works. Alfredo doesn't host
-				your projects; you have full control.
+				your projects and you keep full control.
 			</>
 		),
 	},

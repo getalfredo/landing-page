@@ -1,27 +1,42 @@
 // PROTOTYPE (wayfinder #18) — wiring video, variant C "Service lanes".
-// Services are persistent horizontal lanes with pulses running along
-// them; projects are vertical columns that clamp onto the lanes they
-// selected. One seasoned project is already attached; my-saas drops in
-// and its nodes ignite; side-gig follows, reusing auth instantly while
-// a brand-new Creem lane slides in underneath and boots. Then the old
-// project retires and lifts out — its lanes keep pulsing. Apps come and
-// go, services stay. 450 frames @ 30fps, dims out to loop.
+// Services are persistent horizontal lanes with pulses running along them;
+// projects are vertical columns that clamp onto the lanes they selected.
+//
+// Reworked to match the 05 SELF HOSTED copy ("Every integration is a plain
+// Docker service, set up once and reused by every project you add"):
+//   - Starts from scratch: an empty board ("A FRESH VPS"), then invoicer
+//     arrives and its three services visibly boot before it goes live.
+//   - my-saas reuses those three instantly and, being a SaaS that charges
+//     money, brings ANALYTICS and PAYMENTS in as the two new lanes.
+//   - side-gig needs only auth + analytics, reuses both, boots nothing.
+//   - Each lane label is a container chip (service icon in a rounded square)
+//     with the service kind big and the provider under it; a green SHARED ×N
+//     counter at the lane's right end counts attached projects, and drops
+//     when invoicer retires. Uptime microtext ("UP 148D") is gone; the texts
+//     that stay carry meaning and got bigger.
+// Apps come and go, services stay. 450 frames @ 30fps, dims out to loop.
+// Poster frame 300 (all three live) and reduced-motion frame 380 (retire
+// note visible) still hold, so plugins/remotion-assets.ts is untouched.
+import {
+	ChartLine,
+	CreditCard,
+	Database,
+	KeyRound,
+	type LucideIcon,
+	Mail,
+} from "lucide-react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { ConsoleFrame, Etch, Led } from "./console/chrome";
 import { ink } from "./console/theme";
 
 // Timeline anchors (frames @ 30fps)
-const LANES_IN = 0;
-const MYSAAS_IN = 48;
-const NODES1 = [72, 88, 104, 120]; // my-saas nodes: auth, db, email, analytics
-const LIVE_MS = 142;
-const SIDEGIG_IN = 186;
-const NODE_AUTH2 = 206; // reuse: instant
-const PAYLANE_IN = 222; // Creem lane slides in
-const PAY_OK = 260;
-const NODE_PAY = 268;
-const LIVE_SG = 290;
-const RETIRE = 324; // invoicer lifts out; lanes keep running
+const INVOICER_IN = 26; // the empty board holds until here
+const INVOICER_LIVE = 112;
+const MYSAAS_IN = 150;
+const MYSAAS_LIVE = 240;
+const SIDEGIG_IN = 268;
+const SIDEGIG_LIVE = 292;
+const RETIRE = 330; // invoicer lifts out; services keep running
 const DIM_AT = 420;
 
 // Layout (px inside the console surface, ~1208×550)
@@ -29,15 +44,60 @@ const LABEL_W = 250;
 const LANE_X = 290;
 const LANE_END = 1170;
 const LANE_W = LANE_END - LANE_X;
-const LANE_YS = [128, 210, 292, 374]; // auth, db, email, analytics
-const PAY_Y = 456;
+const LANE_YS = [128, 210, 292, 374, 456]; // auth, db, email, analytics, payments
 const COL_TOP = 56;
 
-const LANES = [
-	{ id: "AUTH", provider: "BETTER-AUTH", up: "UP 148D", y: LANE_YS[0] },
-	{ id: "DB", provider: "CONVEX", up: "UP 212D", y: LANE_YS[1] },
-	{ id: "EMAIL", provider: "POSTMARK", up: "UP 212D", y: LANE_YS[2] },
-	{ id: "ANALYTICS", provider: "UMAMI", up: "UP 63D", y: LANE_YS[3] },
+type LaneDef = {
+	id: string;
+	provider: string;
+	Icon: LucideIcon;
+	y: number;
+	at: number; // slides in
+	greenAt: number; // boot ends: LED goes solid, pulses start
+};
+
+// The first three boot while invoicer wires; the last two while my-saas does.
+const LANES: LaneDef[] = [
+	{
+		id: "AUTH",
+		provider: "BETTER-AUTH",
+		Icon: KeyRound,
+		y: LANE_YS[0],
+		at: 40,
+		greenAt: 64,
+	},
+	{
+		id: "DB",
+		provider: "CONVEX",
+		Icon: Database,
+		y: LANE_YS[1],
+		at: 56,
+		greenAt: 80,
+	},
+	{
+		id: "EMAIL",
+		provider: "POSTMARK",
+		Icon: Mail,
+		y: LANE_YS[2],
+		at: 72,
+		greenAt: 96,
+	},
+	{
+		id: "ANALYTICS",
+		provider: "UMAMI",
+		Icon: ChartLine,
+		y: LANE_YS[3],
+		at: 184,
+		greenAt: 208,
+	},
+	{
+		id: "PAYMENTS",
+		provider: "CREEM",
+		Icon: CreditCard,
+		y: LANE_YS[4],
+		at: 200,
+		greenAt: 226,
+	},
 ];
 
 type Column = {
@@ -46,39 +106,48 @@ type Column = {
 	nodes: { y: number; at: number }[];
 	inAt: number;
 	liveAt: number;
-	preLive: boolean; // attached before frame 0
+	retires: boolean;
 };
 
 const COLUMNS: Column[] = [
 	{
+		// An invoicing tool: sign-in, records, sends invoices by mail.
 		name: "invoicer",
 		cx: 470,
-		inAt: 0,
-		liveAt: 0,
-		preLive: true,
+		inAt: INVOICER_IN,
+		liveAt: INVOICER_LIVE,
+		retires: true,
 		nodes: [
-			{ y: LANE_YS[0], at: 0 },
-			{ y: LANE_YS[1], at: 0 },
-			{ y: LANE_YS[2], at: 0 },
+			{ y: LANE_YS[0], at: 66 },
+			{ y: LANE_YS[1], at: 82 },
+			{ y: LANE_YS[2], at: 98 },
 		],
 	},
 	{
+		// A SaaS: needs everything, charges money, so payments arrives here.
 		name: "my-saas",
 		cx: 710,
 		inAt: MYSAAS_IN,
-		liveAt: LIVE_MS,
-		preLive: false,
-		nodes: LANE_YS.map((y, i) => ({ y, at: NODES1[i] })),
+		liveAt: MYSAAS_LIVE,
+		retires: false,
+		nodes: [
+			{ y: LANE_YS[0], at: 162 }, // reused: instant
+			{ y: LANE_YS[1], at: 168 },
+			{ y: LANE_YS[2], at: 174 },
+			{ y: LANE_YS[3], at: 210 }, // new lanes, after their boot
+			{ y: LANE_YS[4], at: 228 },
+		],
 	},
 	{
+		// A small side project: sign-in and visitor stats, nothing else.
 		name: "side-gig",
 		cx: 950,
 		inAt: SIDEGIG_IN,
-		liveAt: LIVE_SG,
-		preLive: false,
+		liveAt: SIDEGIG_LIVE,
+		retires: false,
 		nodes: [
-			{ y: LANE_YS[0], at: NODE_AUTH2 },
-			{ y: PAY_Y, at: NODE_PAY },
+			{ y: LANE_YS[0], at: 278 },
+			{ y: LANE_YS[3], at: 284 },
 		],
 	},
 ];
@@ -95,31 +164,35 @@ function flash(frame: number, at: number, dur = 14) {
 	return 1 - (frame - at) / dur;
 }
 
-function Lane({
-	frame,
-	label,
-	provider,
-	up,
-	y,
-	at,
-	booting = false,
-}: {
-	frame: number;
-	label: string;
-	provider: string;
-	up: string;
-	y: number;
-	at: number;
-	booting?: boolean;
-}) {
-	const on = clamp01(frame, at, 12);
-	const isBooting = booting && frame < PAY_OK;
+// How many projects a lane serves at this frame, and when that last changed
+// (a node attaching, or the retiring project letting go), for the flash.
+function sharedState(frame: number, y: number) {
+	let n = 0;
+	let last = 0;
+	for (const col of COLUMNS) {
+		const node = col.nodes.find((nd) => nd.y === y);
+		if (!node || frame < node.at) continue;
+		if (col.retires && frame >= RETIRE) {
+			last = Math.max(last, RETIRE);
+			continue;
+		}
+		n++;
+		last = Math.max(last, node.at);
+	}
+	return { n, last };
+}
+
+function Lane({ frame, lane }: { frame: number; lane: LaneDef }) {
+	const on = clamp01(frame, lane.at, 12);
+	const isBooting = frame < lane.greenAt;
 	const blink = Math.floor(frame / 8) % 2 === 0;
+	const shared = sharedState(frame, lane.y);
+	const sharedHit = flash(frame, shared.last, 16);
 	// Two pulses travel each lane, offset by lane position for variety.
 	const pulses = [0, 1].map((k) => {
 		const speed = 3.2;
 		const span = LANE_W + 60;
-		const off = (y * 1.7 + k * span * 0.5) % span;
+		const off = (lane.y * 1.7 + k * span * 0.5) % span;
 		return ((frame * speed + off) % span) - 60;
 	});
 	return (
@@ -127,7 +200,7 @@ function Lane({
 			style={{
 				position: "absolute",
 				left: 0,
-				top: y - 26,
+				top: lane.y - 26,
 				right: 38,
 				opacity: on,
 			}}
@@ -136,35 +209,56 @@ function Lane({
 				style={{
 					position: "absolute",
 					left: 28,
-					top: 0,
+					top: -2,
 					width: LABEL_W - 28,
 					display: "flex",
-					flexDirection: "column",
-					gap: 5,
+					alignItems: "center",
+					gap: 12,
 				}}
 			>
-				<span style={{ display: "flex", alignItems: "center", gap: 9 }}>
-					{isBooting ? (
-						<span
-							style={{
-								width: 9,
-								height: 9,
-								borderRadius: "50%",
-								background: blink ? ink.amber : ink.ledOff,
-								boxShadow: blink ? `0 0 9px ${ink.amberGlow}` : "none",
-								flexShrink: 0,
-							}}
-						/>
-					) : (
-						<Led size={9} />
-					)}
-					<span style={{ fontSize: 16, fontWeight: 700, color: ink.paper }}>
-						{provider}
-					</span>
+				{/* the container chip: this service is one Docker container */}
+				<span
+					style={{
+						width: 38,
+						height: 38,
+						borderRadius: 9,
+						border: `1px solid ${ink.seam}`,
+						background: ink.displayBg,
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+						flexShrink: 0,
+					}}
+				>
+					<lane.Icon size={19} color={ink.paper} strokeWidth={1.6} />
 				</span>
-				<Etch size={9} style={{ opacity: 0.75 }}>
-					{label} · {isBooting ? "STARTING" : up}
-				</Etch>
+				<span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+					<span style={{ display: "flex", alignItems: "center", gap: 9 }}>
+						{isBooting ? (
+							<span
+								style={{
+									width: 9,
+									height: 9,
+									borderRadius: "50%",
+									background: blink ? ink.amber : ink.ledOff,
+									boxShadow: blink ? `0 0 9px ${ink.amberGlow}` : "none",
+									flexShrink: 0,
+								}}
+							/>
+						) : (
+							<Led size={9} />
+						)}
+						<span style={{ fontSize: 16, fontWeight: 700, color: ink.paper }}>
+							{lane.id}
+						</span>
+					</span>
+					<Etch
+						size={11}
+						style={isBooting ? { color: ink.amber } : { opacity: 0.8 }}
+					>
+						{isBooting ? "STARTING" : lane.provider}
+					</Etch>
+				</span>
 			</div>
 			<div
 				style={{
@@ -194,6 +288,28 @@ function Lane({
 						/>
 					))}
 			</div>
+			{/* set up once, reused: the lane's project count, dropping on retire */}
+			{shared.n >= 2 && (
+				<span
+					style={{
+						position: "absolute",
+						left: LANE_X + LANE_W - 108,
+						top: 0,
+						width: 108,
+						textAlign: "right",
+					}}
+				>
+					<Etch
+						size={12}
+						style={{
+							color: ink.green,
+							textShadow: `0 0 ${9 * sharedHit}px ${ink.greenGlow}`,
+						}}
+					>
+						SHARED ×{shared.n}
+					</Etch>
+				</span>
+			)}
 		</div>
 	);
 }
@@ -204,15 +320,15 @@ function AppColumn({ frame, col }: { frame: number; col: Column }) {
 		extrapolateRight: "clamp",
 		easing: Easing.out(Easing.cubic),
 	});
-	const retired = col.preLive && frame >= RETIRE;
-	const retireT = col.preLive
+	const retired = col.retires && frame >= RETIRE;
+	const retireT = col.retires
 		? interpolate(frame, [RETIRE, RETIRE + 20], [0, 1], {
 				extrapolateLeft: "clamp",
 				extrapolateRight: "clamp",
 				easing: Easing.in(Easing.cubic),
 			})
 		: 0;
-	const live = col.preLive || frame >= col.liveAt;
+	const live = frame >= col.liveAt;
 	const liveHit = flash(frame, col.liveAt, 16);
 	const colW = 168;
 	const bottom = Math.max(...col.nodes.map((n) => n.y)) + 30;
@@ -257,7 +373,7 @@ function AppColumn({ frame, col }: { frame: number; col: Column }) {
 					</span>
 				</span>
 				<Etch
-					size={9}
+					size={11}
 					style={
 						retired
 							? { color: ink.paperSoft }
@@ -269,13 +385,7 @@ function AppColumn({ frame, col }: { frame: number; col: Column }) {
 								: { color: ink.amber }
 					}
 				>
-					{retired
-						? "RETIRED"
-						: live
-							? col.preLive
-								? "LIVE · UP 148D"
-								: "LIVE · UP 0M"
-							: "WIRING"}
+					{retired ? "RETIRED" : live ? "LIVE" : "WIRING"}
 				</Etch>
 			</div>
 			{col.nodes.map((n) => {
@@ -314,66 +424,69 @@ export function WiringLanes() {
 		extrapolateRight: "clamp",
 		easing: Easing.in(Easing.cubic),
 	});
-	const payOn = frame >= PAYLANE_IN;
+	const headOn = clamp01(frame, 8, 10);
+	// The from-scratch beat: an empty board until invoicer arrives.
+	const emptyNote =
+		clamp01(frame, 2, 8) * (1 - clamp01(frame, INVOICER_IN - 8, 10));
+	const reuseNote = clamp01(frame, SIDEGIG_LIVE + 8, 10);
 	const retireNote = clamp01(frame, RETIRE + 16, 10);
 
 	// #85: `FLEET` was retired by CONTEXT.md, demo etches included, and it was
 	// baked into the pixels of the payoff section's loop. Plain English replaces
 	// it, matching the hero demo's retired-spot head (#84).
 	return (
-		<ConsoleFrame
-			brand="HQ"
-			mode="PROJECTS"
-			refrain="YOUR SERVERS · ONE HQ · N PROJECTS"
-		>
+		<ConsoleFrame>
 			<AbsoluteFill style={{ opacity: dim }}>
 				<span
-					style={{
-						position: "absolute",
-						left: 28,
-						top: 26,
-						opacity: clamp01(frame, LANES_IN, 10),
-					}}
+					style={{ position: "absolute", left: 28, top: 24, opacity: headOn }}
 				>
-					<Etch size={10}>RUNNING SERVICES</Etch>
+					<Etch size={12}>DOCKER SERVICES · SET UP ONCE</Etch>
 				</span>
 				<span
 					style={{
 						position: "absolute",
-						left: LANE_X + 130,
-						top: 26,
-						opacity: clamp01(frame, LANES_IN, 10),
+						left: LANE_X + 180,
+						top: 24,
+						opacity: headOn,
 					}}
 				>
-					<Etch size={10}>PROJECTS · COME AND GO</Etch>
+					<Etch size={12}>PROJECTS · COME AND GO</Etch>
 				</span>
 
-				{LANES.map((l, i) => (
-					<Lane
-						key={l.id}
-						frame={frame}
-						label={l.id}
-						provider={l.provider}
-						up={l.up}
-						y={l.y}
-						at={LANES_IN + i * 5}
-					/>
+				<span
+					style={{
+						position: "absolute",
+						left: "50%",
+						top: 264,
+						transform: "translateX(-50%)",
+						opacity: emptyNote,
+					}}
+				>
+					<Etch size={13}>A FRESH VPS · NOTHING RUNNING YET</Etch>
+				</span>
+
+				{LANES.map((l) => (
+					<Lane key={l.id} frame={frame} lane={l} />
 				))}
-				{payOn && (
-					<Lane
-						frame={frame}
-						label="PAYMENTS"
-						provider="CREEM"
-						up="UP 0M"
-						y={PAY_Y}
-						at={PAYLANE_IN}
-						booting
-					/>
-				)}
 
 				{COLUMNS.map((col) => (
 					<AppColumn key={col.name} frame={frame} col={col} />
 				))}
+
+				{/* side-gig's punchline: everything it needs already runs */}
+				<span
+					style={{
+						position: "absolute",
+						left: COLUMNS[2].cx,
+						top: 414,
+						transform: "translateX(-50%)",
+						opacity: reuseNote,
+					}}
+				>
+					<Etch size={12} style={{ color: ink.paperSoft }}>
+						NOTHING NEW TO SET UP
+					</Etch>
+				</span>
 
 				<span
 					style={{
@@ -384,8 +497,8 @@ export function WiringLanes() {
 						opacity: retireNote,
 					}}
 				>
-					<Etch size={9} style={{ color: ink.paperSoft }}>
-						LANES KEEP RUNNING
+					<Etch size={12} style={{ color: ink.paperSoft }}>
+						SERVICES KEEP RUNNING
 					</Etch>
 				</span>
 			</AbsoluteFill>

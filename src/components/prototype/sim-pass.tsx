@@ -438,11 +438,11 @@ function HqPanel({
 					</span>
 				</div>
 				<div className="sim-tile">
-					<span className="lp-etch">MAIL</span>
+					<span className="lp-etch">MESSAGES</span>
 					<span className="sim-tile-num">{fmt(w.mails)} sent</span>
 				</div>
 				<div className="sim-tile">
-					<span className="lp-etch">MONEY</span>
+					<span className="lp-etch">REVENUE</span>
 					<span className="sim-tile-num">€ {fmt(w.revenue)}</span>
 				</div>
 				<div className={`sim-tile${firing ? " sim-tile-alert" : ""}`}>

@@ -1,51 +1,55 @@
 // PROTOTYPE (wayfinder #18) — wiring video, variant A "Patch bay".
-// Running services sit racked on the left with long uptimes; a deploy
-// types in, a fresh app card appears on the right, and wires draw from
-// each selected service to the app. Deploy 1 (my-saas) overlaps fully —
-// every wire is a reuse. Deploy 2 (side-gig) selects auth + payments:
-// auth reattaches instantly, Creem isn't running yet so it slides into
-// the rack, boots, then wires. 450 frames @ 30fps, dims out to loop.
+// The rack starts as four empty slots. A UI-like deploy strip (project
+// name, service pills, a DEPLOY button) drives the story: deploy 1
+// (my-saas) selects all four pills, each service boots into its slot,
+// wires to the app, and checks its chip. Deploy 2 (side-gig) selects
+// email + analytics only: both already run, so both wires reattach fast
+// and each service box keeps a persistent REUSED badge, a green border,
+// and a project counter. 450 frames @ 30fps. No dim-out: the video
+// holds its last frame so the reader can examine the end state, and the
+// poster is frame 0 (the empty board).
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
-import { Caret } from "@/components/remocn/caret";
-import { useTypewriter } from "@/lib/remocn-ui";
 import { ConsoleFrame, Etch, Led } from "./console/chrome";
 import { fonts, ink } from "./console/theme";
 
 const SERVICES = [
-	{ id: "auth", provider: "BETTER-AUTH", up: "UP 148D" },
-	{ id: "db", provider: "CONVEX", up: "UP 212D" },
-	{ id: "email", provider: "POSTMARK", up: "UP 212D" },
-	{ id: "analytics", provider: "UMAMI", up: "UP 63D" },
+	{ id: "auth", provider: "BETTER-AUTH" },
+	{ id: "db", provider: "CONVEX" },
+	{ id: "email", provider: "POSTMARK" },
+	{ id: "analytics", provider: "UMAMI" },
 ];
 
 // Timeline anchors (frames @ 30fps)
 const RAIL_IN = 0;
-const STRIP_IN = 10;
-const TYPE1 = 24; // alfredo up my-saas --with auth,db,email,analytics
-const APP1_IN = 78;
-const WIRE1 = [92, 114, 136, 158]; // one wire per selected service
+const STRIP_IN = 8;
+const SEL1 = [26, 36, 46, 56]; // pills light one by one
+const PRESS1 = 72; // DEPLOY button press
+const APP1_IN = 82;
+const BOOT1 = [94, 128, 162, 196]; // one boot per selected service
+const BOOT_DUR = 20; // STARTING blink before the LED goes green
 const WIRE_DRAW = 14;
-const LIVE1 = 186;
-const TYPE2 = 218; // alfredo up side-gig --with auth,payments
-const APP2_IN = 268;
-const WIRE_AUTH2 = 280; // reuse: fast
-const CREEM_IN = 294; // new service slides into the rack
-const CREEM_OK = 324;
-const WIRE_PAY = 328;
-const LIVE2 = 352;
-const DIM_AT = 420;
+const LIVE1 = 238;
+const PHASE2 = 268; // strip flips to side-gig, pills reset
+const SEL2_EMAIL = 282;
+const SEL2_AN = 292;
+const PRESS2 = 306;
+const APP2_IN = 316;
+const WIRE_EMAIL2 = 328; // reuse: fast
+const WIRE_AN2 = 342; // reuse: fast
+const REUSE_DRAW = 8;
+const LIVE2 = 362;
 
-// Layout (px inside the console surface, ~1208×550)
-const RAIL_X = 28;
-const RAIL_W = 300;
-const SLOT_H = 72;
-const SLOT_GAP = 14;
-const RAIL_Y = 92;
-const APP_X = 700;
-const APP_W = 470;
-const APP1_Y = 96;
-const APP2_Y = 300;
-const APP_H = 180;
+// Layout (px inside the console surface, ~1208×648)
+const RAIL_X = 36;
+const RAIL_W = 360;
+const SLOT_H = 100;
+const SLOT_GAP = 18;
+const RAIL_Y = 158;
+const APP_X = 744;
+const APP_W = 428;
+const APP1_Y = 158;
+const APP2_Y = 408;
+const APP_H = 204;
 
 function slotY(i: number) {
 	return RAIL_Y + i * (SLOT_H + SLOT_GAP);
@@ -76,62 +80,129 @@ function ServiceModule({
 	frame,
 	provider,
 	kind,
-	up,
-	at,
-	starting = false,
-	flashAts = [],
+	bootAt,
+	projectAts,
+	reusedAt,
 }: {
 	frame: number;
 	provider: string;
 	kind: string;
-	up: string;
-	at: number;
-	starting?: boolean;
-	flashAts?: number[];
+	bootAt: number;
+	// Frames where a wire from this module lands; drives the flash and the
+	// project counter, so the box itself shows how many apps reuse it.
+	projectAts: number[];
+	// When a second project reattaches: the box keeps a green border and a
+	// REUSED badge from this frame on, so the state stays readable at rest.
+	reusedAt?: number;
 }) {
-	const hit = flashAts.reduce((a, f) => Math.max(a, flash(frame, f, 12)), 0);
-	const isBooting = starting && frame < CREEM_OK;
+	const hit = projectAts.reduce((a, f) => Math.max(a, flash(frame, f, 12)), 0);
+	const isBooting = frame < bootAt + BOOT_DUR;
 	const blink = Math.floor(frame / 8) % 2 === 0;
+	const projects = projectAts.filter((f) => frame >= f).length;
+	const reused = reusedAt !== undefined && frame >= reusedAt;
+	const reusedPop = reusedAt === undefined ? 0 : clamp01(frame, reusedAt, 8);
+	const border = reused
+		? `rgba(88, 232, 92, ${0.55 + 0.45 * hit})`
+		: hit > 0
+			? `rgba(88, 232, 92, ${0.25 + 0.5 * hit})`
+			: ink.seam;
 	return (
 		<div
 			style={{
-				height: SLOT_H,
+				position: "absolute",
+				inset: 0,
 				background: ink.panel,
-				border: `1px solid ${hit > 0 ? `rgba(88, 232, 92, ${0.25 + 0.5 * hit})` : ink.seam}`,
-				borderRadius: 12,
-				padding: "12px 18px",
+				border: `${reused ? 2 : 1}px solid ${border}`,
+				boxShadow: reused
+					? `0 0 ${14 + 10 * hit}px rgba(88, 232, 92, 0.18)`
+					: "none",
+				borderRadius: 14,
+				padding: "16px 22px",
 				display: "flex",
 				flexDirection: "column",
 				justifyContent: "center",
-				gap: 6,
-				...enterAt(frame, at),
+				gap: 10,
+				...enterAt(frame, bootAt),
 			}}
 		>
-			<span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+			<span style={{ display: "flex", alignItems: "center", gap: 12 }}>
 				{isBooting ? (
 					<span
 						style={{
-							width: 9,
-							height: 9,
+							width: 11,
+							height: 11,
 							borderRadius: "50%",
 							background: blink ? ink.amber : ink.ledOff,
-							boxShadow: blink ? `0 0 9px ${ink.amberGlow}` : "none",
+							boxShadow: blink ? `0 0 11px ${ink.amberGlow}` : "none",
 							flexShrink: 0,
 						}}
 					/>
 				) : (
-					<Led size={9} />
+					<Led size={11} />
 				)}
-				<span style={{ fontSize: 17, fontWeight: 700, color: ink.paper }}>
+				<span style={{ fontSize: 23, fontWeight: 700, color: ink.paper }}>
 					{provider}
 				</span>
+				{reused && (
+					<span
+						style={{
+							border: `1px solid ${ink.green}`,
+							borderRadius: 7,
+							padding: "3px 9px",
+							background: "rgba(88, 232, 92, 0.12)",
+							opacity: reusedPop,
+						}}
+					>
+						<Etch size={11} style={{ color: ink.green }}>
+							REUSED
+						</Etch>
+					</span>
+				)}
 				<span style={{ marginLeft: "auto" }}>
-					<Etch size={10}>{isBooting ? "STARTING" : up}</Etch>
+					<Etch size={12} style={isBooting ? { color: ink.amber } : undefined}>
+						{isBooting ? "STARTING" : "UP"}
+					</Etch>
 				</span>
 			</span>
-			<Etch size={10} style={{ opacity: 0.75 }}>
-				{kind}
-			</Etch>
+			<span style={{ display: "flex", alignItems: "center" }}>
+				<Etch size={12} style={{ opacity: 0.75 }}>
+					{kind}
+				</Etch>
+				{projects > 0 && (
+					<span style={{ marginLeft: "auto" }}>
+						<Etch
+							size={12}
+							style={{
+								color: ink.green,
+								textShadow: `0 0 ${8 * hit}px ${ink.greenGlow}`,
+							}}
+						>
+							{projects === 1 ? "→ 1 PROJECT" : `→ ${projects} PROJECTS`}
+						</Etch>
+					</span>
+				)}
+			</span>
+		</div>
+	);
+}
+
+function EmptySlot({ frame, bootAt }: { frame: number; bootAt: number }) {
+	return (
+		<div
+			style={{
+				position: "absolute",
+				inset: 0,
+				border: `1px dashed ${ink.seam}`,
+				borderRadius: 14,
+				display: "flex",
+				alignItems: "center",
+				justifyContent: "center",
+				gap: 12,
+				opacity: clamp01(frame, RAIL_IN, 10) * (1 - clamp01(frame, bootAt, 6)),
+			}}
+		>
+			<Led size={11} on={false} />
+			<Etch size={12}>SLOT · EMPTY</Etch>
 		</div>
 	);
 }
@@ -146,32 +217,32 @@ type Wire = {
 };
 
 const WIRES: Wire[] = [
-	{ fromSlot: 0, toApp: 1, lane: 0, at: WIRE1[0], draw: WIRE_DRAW },
-	{ fromSlot: 1, toApp: 1, lane: 1, at: WIRE1[1], draw: WIRE_DRAW },
-	{ fromSlot: 2, toApp: 1, lane: 2, at: WIRE1[2], draw: WIRE_DRAW },
-	{ fromSlot: 3, toApp: 1, lane: 3, at: WIRE1[3], draw: WIRE_DRAW },
+	{ fromSlot: 0, toApp: 1, lane: 0, at: BOOT1[0] + BOOT_DUR, draw: WIRE_DRAW },
+	{ fromSlot: 1, toApp: 1, lane: 1, at: BOOT1[1] + BOOT_DUR, draw: WIRE_DRAW },
+	{ fromSlot: 2, toApp: 1, lane: 2, at: BOOT1[2] + BOOT_DUR, draw: WIRE_DRAW },
+	{ fromSlot: 3, toApp: 1, lane: 3, at: BOOT1[3] + BOOT_DUR, draw: WIRE_DRAW },
 	{
-		fromSlot: 0,
+		fromSlot: 2,
 		toApp: 2,
 		lane: 0,
-		at: WIRE_AUTH2,
-		draw: 8,
-		tag: "REUSED · UP 148D",
+		at: WIRE_EMAIL2,
+		draw: REUSE_DRAW,
+		tag: "REUSED · NO SETUP",
 	},
 	{
-		fromSlot: 4,
+		fromSlot: 3,
 		toApp: 2,
 		lane: 1,
-		at: WIRE_PAY,
-		draw: WIRE_DRAW,
-		tag: "STARTED",
+		at: WIRE_AN2,
+		draw: REUSE_DRAW,
+		tag: "REUSED · NO SETUP",
 	},
 ];
 
 function wireGeometry(w: Wire) {
 	const y1 = slotY(w.fromSlot) + SLOT_H / 2;
 	const appY = w.toApp === 1 ? APP1_Y : APP2_Y;
-	const y2 = appY + 48 + w.lane * 30;
+	const y2 = appY + 56 + w.lane * 32;
 	const x1 = RAIL_X + RAIL_W;
 	const x2 = APP_X;
 	return { x1, y1, x2, y2 };
@@ -189,14 +260,15 @@ function Wires({ frame }: { frame: number }) {
 				if (t <= 0) return null;
 				const { x1, y1, x2, y2 } = wireGeometry(w);
 				const hit = flash(frame, w.at + w.draw, 16);
+				const reuse = w.toApp === 2;
 				return (
 					<g key={`${w.fromSlot}-${w.toApp}`}>
 						<path
 							d={`M ${x1} ${y1} C ${x1 + 170} ${y1}, ${x2 - 170} ${y2}, ${x2} ${y2}`}
 							fill="none"
 							stroke={ink.green}
-							strokeWidth={2}
-							opacity={0.4 + 0.35 * hit}
+							strokeWidth={reuse ? 3 : 2}
+							opacity={(reuse ? 0.55 : 0.4) + 0.35 * hit}
 							pathLength={1}
 							strokeDasharray={1}
 							strokeDashoffset={1 - t}
@@ -205,7 +277,7 @@ function Wires({ frame }: { frame: number }) {
 							<circle
 								cx={x2}
 								cy={y2}
-								r={4 + 3 * hit}
+								r={5 + 3 * hit}
 								fill={ink.green}
 								opacity={0.7 + 0.3 * hit}
 							/>
@@ -226,23 +298,20 @@ function WireTags({ frame }: { frame: number }) {
 				if (on <= 0) return null;
 				return (
 					<span
-						key={w.tag}
+						key={`${w.fromSlot}-${w.toApp}`}
 						style={{
 							position: "absolute",
 							left: (x1 + x2) / 2,
-							top: (y1 + y2) / 2 - 9,
+							top: (y1 + y2) / 2 - 11,
 							transform: "translateX(-50%)",
 							background: ink.surface,
-							border: `1px solid ${ink.seam}`,
-							borderRadius: 6,
-							padding: "2px 8px",
+							border: `1px solid rgba(88, 232, 92, 0.45)`,
+							borderRadius: 7,
+							padding: "3px 10px",
 							opacity: on,
 						}}
 					>
-						<Etch
-							size={9}
-							style={{ color: w.tag === "STARTED" ? ink.amber : ink.green }}
-						>
+						<Etch size={11} style={{ color: ink.green }}>
 							{w.tag}
 						</Etch>
 					</span>
@@ -283,22 +352,22 @@ function AppCard({
 				height: APP_H,
 				background: ink.panel,
 				border: `1px solid ${ink.seam}`,
-				borderRadius: 14,
-				padding: "16px 22px",
+				borderRadius: 16,
+				padding: "20px 26px",
 				display: "flex",
 				flexDirection: "column",
 				justifyContent: "space-between",
 				...enterAt(frame, at),
 			}}
 		>
-			<div style={{ display: "flex", alignItems: "center", gap: 11 }}>
-				<Led size={11} on={live} />
-				<span style={{ fontSize: 22, fontWeight: 700, color: ink.paper }}>
+			<div style={{ display: "flex", alignItems: "center", gap: 13 }}>
+				<Led size={13} on={live} />
+				<span style={{ fontSize: 27, fontWeight: 700, color: ink.paper }}>
 					{name}
 				</span>
 				<span style={{ marginLeft: "auto" }}>
 					<Etch
-						size={10}
+						size={12}
 						style={
 							live
 								? {
@@ -312,35 +381,35 @@ function AppCard({
 					</Etch>
 				</span>
 			</div>
-			<span style={{ fontFamily: fonts.mono, fontSize: 13, color: ink.green }}>
+			<span style={{ fontFamily: fonts.mono, fontSize: 16, color: ink.green }}>
 				{url}
 			</span>
-			<div style={{ display: "flex", gap: 10 }}>
+			<div style={{ display: "flex", gap: 12 }}>
 				{chips.map((c, i) => {
 					const pop = clamp01(frame, chipAts[i], 6);
 					return (
 						<span
 							key={c}
-							style={{ flex: 1, display: "flex", alignItems: "center", gap: 7 }}
+							style={{ flex: 1, display: "flex", alignItems: "center", gap: 8 }}
 						>
 							<span
 								style={{
-									width: 20,
-									height: 20,
-									borderRadius: 6,
+									width: 24,
+									height: 24,
+									borderRadius: 7,
 									border: `1px solid ${ink.seam}`,
 									background: ink.displayBg,
 									boxShadow: "inset 0 2px 4px rgba(0, 0, 0, 0.6)",
 									color: ink.green,
-									fontSize: 13,
-									lineHeight: "18px",
+									fontSize: 15,
+									lineHeight: "22px",
 									textAlign: "center",
 									textShadow: `0 0 6px ${ink.greenGlow}`,
 								}}
 							>
 								<span style={{ opacity: pop }}>✓</span>
 							</span>
-							<Etch size={9}>{c}</Etch>
+							<Etch size={11}>{c}</Etch>
 						</span>
 					);
 				})}
@@ -349,117 +418,151 @@ function AppCard({
 	);
 }
 
+// The deploy strip as plain UI (no terminal): project name on the left,
+// one pill per service, a DEPLOY button that presses, and a status etch
+// after each deploy goes live.
 function DeployStrip({ frame }: { frame: number }) {
-	const tw1 = useTypewriter(
-		"alfredo up my-saas --with auth,db,email,analytics",
-		{ cps: 30, startFrame: TYPE1 },
-	);
-	const tw2 = useTypewriter("alfredo up side-gig --with auth,payments", {
-		cps: 30,
-		startFrame: TYPE2,
-	});
-	const second = frame >= TYPE2;
-	const tw = second ? tw2 : tw1;
-
-	const ok1 = frame >= LIVE1 && !second;
-	const ok2 = frame >= LIVE2;
-	const amber = second
-		? ok2
-			? "1 REUSED · 1 STARTED"
+	const second = frame >= PHASE2;
+	const name = second ? "side-gig" : "my-saas";
+	const nameIn = second ? PHASE2 : STRIP_IN;
+	const selAts: (number | null)[] = second
+		? [null, null, SEL2_EMAIL, SEL2_AN]
+		: [SEL1[0], SEL1[1], SEL1[2], SEL1[3]];
+	const pressAt = second ? PRESS2 : PRESS1;
+	const pressed = flash(frame, pressAt, 10);
+	const deploying = frame >= pressAt && frame < (second ? LIVE2 : LIVE1);
+	const status = second
+		? frame >= LIVE2
+			? { text: "LIVE · 2/2 REUSED", color: ink.green }
 			: null
-		: ok1
-			? "4/4 REUSED · LIVE IN 4S"
+		: frame >= LIVE1
+			? { text: "LIVE · 4 STARTED", color: ink.green }
 			: null;
 
 	return (
 		<div
 			style={{
 				position: "absolute",
-				top: 22,
+				top: 28,
 				left: RAIL_X,
-				right: 28,
+				right: 36,
+				height: 92,
 				display: "flex",
 				alignItems: "center",
-				background: ink.displayBg,
+				gap: 26,
+				background: ink.panel,
 				border: `1px solid ${ink.seam}`,
-				borderRadius: 10,
-				padding: "11px 18px",
-				boxShadow: "inset 0 2px 8px rgba(0, 0, 0, 0.7)",
-				fontFamily: fonts.terminal,
-				fontSize: 22,
-				whiteSpace: "pre",
+				borderRadius: 14,
+				padding: "0 26px",
 				...enterAt(frame, STRIP_IN),
 			}}
 		>
 			<span
-				style={{ color: ink.green, textShadow: `0 0 6px ${ink.greenGlow}` }}
+				style={{
+					display: "flex",
+					flexDirection: "column",
+					gap: 4,
+					minWidth: 170,
+					...enterAt(frame, nameIn),
+				}}
 			>
-				{"> "}
-				{tw.text}
-			</span>
-			{(ok1 || ok2) && (
-				<span
-					style={{ color: ink.green, textShadow: `0 0 8px ${ink.greenGlow}` }}
-				>
-					{" ... ok"}
+				<Etch size={11} style={{ opacity: 0.75 }}>
+					NEW PROJECT
+				</Etch>
+				<span style={{ fontSize: 26, fontWeight: 700, color: ink.paper }}>
+					{name}
 				</span>
-			)}
-			{amber && (
+			</span>
+			<span style={{ display: "flex", gap: 12, flex: 1 }}>
+				{SERVICES.map((s, i) => {
+					const at = selAts[i];
+					const on = at !== null && frame >= at;
+					const pop = at === null ? 0 : flash(frame, at, 10);
+					return (
+						<span
+							key={s.id}
+							style={{
+								border: `1px solid ${on ? `rgba(88, 232, 92, ${0.5 + 0.5 * pop})` : ink.seam}`,
+								background: on ? "rgba(88, 232, 92, 0.1)" : ink.displayBg,
+								borderRadius: 999,
+								padding: "8px 18px",
+								opacity: second && !on && frame >= PHASE2 ? 0.45 : 1,
+							}}
+						>
+							<Etch
+								size={12}
+								style={on ? { color: ink.green } : { opacity: 0.7 }}
+							>
+								{s.id}
+							</Etch>
+						</span>
+					);
+				})}
+			</span>
+			{status ? (
+				<span style={{ opacity: clamp01(frame, second ? LIVE2 : LIVE1, 6) }}>
+					<Etch
+						size={13}
+						style={{
+							color: status.color,
+							textShadow: `0 0 7px ${ink.greenGlow}`,
+						}}
+					>
+						{status.text}
+					</Etch>
+				</span>
+			) : (
 				<span
 					style={{
-						opacity: clamp01(frame, (second ? LIVE2 : LIVE1) + 4, 5),
-						color: ink.amber,
-						textShadow: `0 0 7px ${ink.amberGlow}`,
+						border: `1px solid ${deploying || pressed > 0 ? ink.green : ink.seam}`,
+						background:
+							pressed > 0
+								? `rgba(88, 232, 92, ${0.1 + 0.2 * pressed})`
+								: ink.displayBg,
+						borderRadius: 10,
+						padding: "12px 24px",
+						transform: pressed > 0 ? "translateY(1px)" : "none",
 					}}
 				>
-					{` · ${amber}`}
+					<Etch
+						size={13}
+						style={deploying ? { color: ink.green } : { color: ink.paper }}
+					>
+						{deploying ? "DEPLOYING…" : "DEPLOY"}
+					</Etch>
 				</span>
 			)}
-			<Caret
-				color={ink.green}
-				blink={!tw.typing}
-				style={{ width: 11, height: 22, marginLeft: 4 }}
-			/>
 		</div>
 	);
 }
 
 export function WiringPatchBay() {
 	const frame = useCurrentFrame();
-	const dim = interpolate(frame, [DIM_AT, DIM_AT + 18], [1, 0], {
-		extrapolateLeft: "clamp",
-		extrapolateRight: "clamp",
-		easing: Easing.in(Easing.cubic),
-	});
 
 	return (
-		<ConsoleFrame
-			brand="HQ"
-			mode="WIRING"
-			refrain="YOUR SERVERS · ONE HQ · N PROJECTS"
-		>
-			<AbsoluteFill style={{ opacity: dim }}>
+		<ConsoleFrame>
+			<AbsoluteFill>
 				<DeployStrip frame={frame} />
 
 				<span
 					style={{
 						position: "absolute",
 						left: RAIL_X + 2,
-						top: RAIL_Y - 22,
+						top: RAIL_Y - 26,
 						...enterAt(frame, RAIL_IN),
 					}}
 				>
-					<Etch size={10}>RUNNING SERVICES</Etch>
+					<Etch size={12}>SERVICES</Etch>
 				</span>
 				<span
 					style={{
 						position: "absolute",
 						left: APP_X + 2,
-						top: RAIL_Y - 22,
+						top: RAIL_Y - 26,
 						...enterAt(frame, RAIL_IN),
 					}}
 				>
-					<Etch size={10}>PROJECTS</Etch>
+					<Etch size={12}>PROJECTS</Etch>
 				</span>
 
 				<div
@@ -468,35 +571,39 @@ export function WiringPatchBay() {
 						left: RAIL_X,
 						top: RAIL_Y,
 						width: RAIL_W,
-						display: "flex",
-						flexDirection: "column",
-						gap: SLOT_GAP,
 					}}
 				>
 					{SERVICES.map((s, i) => (
-						<ServiceModule
+						<div
 							key={s.id}
-							frame={frame}
-							provider={s.provider}
-							kind={s.id.toUpperCase()}
-							up={s.up}
-							at={RAIL_IN + i * 4}
-							flashAts={WIRES.filter((w) => w.fromSlot === i).map(
-								(w) => w.at + w.draw,
+							style={{
+								position: "absolute",
+								top: i * (SLOT_H + SLOT_GAP),
+								height: SLOT_H,
+								left: 0,
+								right: 0,
+							}}
+						>
+							<EmptySlot frame={frame} bootAt={BOOT1[i]} />
+							{frame >= BOOT1[i] && (
+								<ServiceModule
+									frame={frame}
+									provider={s.provider}
+									kind={s.id.toUpperCase()}
+									bootAt={BOOT1[i]}
+									projectAts={WIRES.filter((w) => w.fromSlot === i).map(
+										(w) => w.at + w.draw,
+									)}
+									reusedAt={(() => {
+										const w = WIRES.find(
+											(w) => w.fromSlot === i && w.toApp === 2,
+										);
+										return w ? w.at + w.draw : undefined;
+									})()}
+								/>
 							)}
-						/>
+						</div>
 					))}
-					{frame >= CREEM_IN && (
-						<ServiceModule
-							frame={frame}
-							provider="CREEM"
-							kind="PAYMENTS"
-							up="UP 0M"
-							at={CREEM_IN}
-							starting
-							flashAts={[WIRE_PAY + WIRE_DRAW]}
-						/>
-					)}
 				</div>
 
 				<Wires frame={frame} />
@@ -510,7 +617,9 @@ export function WiringPatchBay() {
 						at={APP1_IN}
 						liveAt={LIVE1}
 						chips={["auth", "db", "email", "analytics"]}
-						chipAts={WIRE1.map((a) => a + WIRE_DRAW)}
+						chipAts={WIRES.filter((w) => w.toApp === 1).map(
+							(w) => w.at + w.draw,
+						)}
 						y={APP1_Y}
 					/>
 				)}
@@ -523,19 +632,19 @@ export function WiringPatchBay() {
 							width: APP_W,
 							height: APP_H,
 							border: `1px dashed ${ink.seam}`,
-							borderRadius: 14,
+							borderRadius: 16,
 							display: "flex",
 							flexDirection: "column",
 							alignItems: "center",
 							justifyContent: "center",
-							gap: 10,
+							gap: 12,
 							opacity:
 								clamp01(frame, RAIL_IN, 10) *
 								(1 - clamp01(frame, APP2_IN - 6, 6)),
 						}}
 					>
-						<Led size={9} on={false} />
-						<Etch size={10}>BAY · EMPTY</Etch>
+						<Led size={11} on={false} />
+						<Etch size={12}>BAY · EMPTY</Etch>
 					</div>
 				)}
 				{frame >= APP2_IN && (
@@ -545,8 +654,10 @@ export function WiringPatchBay() {
 						url="https://side-gig.example.dev"
 						at={APP2_IN}
 						liveAt={LIVE2}
-						chips={["auth", "payments"]}
-						chipAts={[WIRE_AUTH2 + 8, WIRE_PAY + WIRE_DRAW]}
+						chips={["email", "analytics"]}
+						chipAts={WIRES.filter((w) => w.toApp === 2).map(
+							(w) => w.at + w.draw,
+						)}
 						y={APP2_Y}
 					/>
 				)}

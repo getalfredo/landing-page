@@ -66,72 +66,23 @@ export function LoadBar({ lit, segs = 10 }: { lit: number; segs?: number }) {
 	);
 }
 
-export function ConsoleFrame({
-	mode,
-	brand = "HQ",
-	refrain = "YOUR SERVERS · ONE HQ · N PROJECTS",
-	children,
-}: {
-	mode: string;
-	brand?: string;
-	refrain?: string;
-	children: ReactNode;
-}) {
-	const bezelRow: CSSProperties = {
-		background: ink.panel,
-		border: `1px solid ${ink.seam}`,
-		display: "flex",
-		justifyContent: "space-between",
-		alignItems: "center",
-		padding: "14px 30px",
-	};
+// No top or bottom bezel bar (matching the live sections): the screen stands
+// alone inside the frame and carries the full corner radius itself.
+export function ConsoleFrame({ children }: { children: ReactNode }) {
 	return (
 		<AbsoluteFill style={{ background: ink.bg, fontFamily: fonts.display }}>
 			<div
 				style={{
 					position: "absolute",
 					inset: 36,
-					display: "flex",
-					flexDirection: "column",
+					background: ink.surface,
+					border: `1px solid ${ink.seam}`,
+					borderRadius: 16,
+					boxShadow: "inset 0 4px 18px rgba(0, 0, 0, 0.6)",
+					overflow: "hidden",
 				}}
 			>
-				<div
-					style={{
-						...bezelRow,
-						borderRadius: "16px 16px 0 0",
-						borderBottom: "none",
-					}}
-				>
-					<Etch>ALFREDO OS 0.1</Etch>
-					<Etch>
-						{brand} / {mode}
-					</Etch>
-					<Etch>UNIT 000-001</Etch>
-				</div>
-				<div
-					style={{
-						flex: 1,
-						background: ink.surface,
-						border: `1px solid ${ink.seam}`,
-						boxShadow: "inset 0 4px 18px rgba(0, 0, 0, 0.6)",
-						position: "relative",
-						overflow: "hidden",
-					}}
-				>
-					{children}
-				</div>
-				<div
-					style={{
-						...bezelRow,
-						borderRadius: "0 0 16px 16px",
-						borderTop: "none",
-						justifyContent: "center",
-					}}
-				>
-					<Etch size={11} style={{ opacity: 0.8 }}>
-						{refrain}
-					</Etch>
-				</div>
+				{children}
 			</div>
 		</AbsoluteFill>
 	);

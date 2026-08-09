@@ -25,23 +25,22 @@ const ENTRY = join(ROOT, "src/remotion/index.ts");
 const OUT_DIR = join(ROOT, "public/generated");
 
 // Reduced-motion frames are claim-carrying (issue-15 §4): PatchBay at the
-// second deploy with both REUSED and STARTED wire tags visible, Lanes at the
-// retirement beat with the LANES KEEP RUNNING etch visible. Frame 380 sits
-// after each composition's last reveal (PatchBay LIVE2=352 + tag fades,
-// Lanes RETIRE=324 + note at ~350) and before the dim-out at 420.
+// end state with both REUSED badges and both apps live (frame 440; it has
+// no dim-out and holds that state to the last frame), Lanes at the
+// retirement beat with the SERVICES KEEP RUNNING etch visible (frame 380,
+// before its dim-out at 420).
 //
-// Poster frames were frame 0 until #85, which was an empty console — harmless
-// while the loops autoplayed on scroll-in, and the whole picture once they
-// rest on the poster until the reader presses play. Frame 300 is the resting
-// state instead: PatchBay mid-second-deploy with the REUSED tag up, Lanes with
-// all three projects across the five service lanes, both before the
-// end-of-loop beat the reduced-motion still already carries.
+// Poster frames: PatchBay rests on frame 20, the settled empty board
+// (enter fades finish by ~18, the first pill lights at 26) — the video
+// plays once and holds its end state, so the poster is the "before" and
+// the held last frame is the "after". Lanes still loops, so its poster is
+// frame 300, the resting state with all three projects across the lanes.
 const VIDEO_ASSETS = [
 	{
 		id: "WiringPatchBay",
 		slug: "wiring-patchbay",
-		posterFrame: 300,
-		reducedMotionFrame: 380,
+		posterFrame: 20,
+		reducedMotionFrame: 440,
 	},
 	{
 		id: "WiringLanes",

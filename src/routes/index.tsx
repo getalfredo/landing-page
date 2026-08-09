@@ -1,8 +1,9 @@
 // The production Alfredo landing page. Spine after the #84 revision pass:
 // hero → Day one → showcase → comparison → founder note → crescendo → FAQ →
 // Under the hood → final CTA. "Every day after" is deleted: the page argued
-// the same pain-to-payoff case three times, so tab sprawl is stated once in
-// the showcase sub and called back by the crescendo. The issue-14 copy-verbatim
+// the same pain-to-payoff case three times, so tab sprawl is stated once, in
+// the showcase sub. The crescendo band is the sovereignty section (05 SELF
+// HOSTED): MIT, any VPS, reusable Docker services, argued once there. The issue-14 copy-verbatim
 // lock and the issue-27 refrain rework no longer describe the sections #84
 // rewrote; section identity (waypoints, bands, minimap) per issue-29; palette
 // arrives as CSS custom properties set inline from console-tokens

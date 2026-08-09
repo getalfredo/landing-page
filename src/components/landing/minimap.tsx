@@ -36,12 +36,12 @@ import { ink } from "#/lib/console-tokens";
 // The `wp-terms` id is kept for the renamed "Under the hood" section so no
 // in-page anchor breaks; only its number and label move.
 const SECTIONS = [
-	{ id: "wp-hero", index: "00", label: "HERO" },
+	{ id: "wp-hero", index: "00", label: "START" },
 	{ id: "wp-deploy", index: "01", label: "DEPLOY" },
 	{ id: "wp-hq", index: "02", label: "THE HQ" },
-	{ id: "wp-compare", index: "03", label: "KEEP" },
+	{ id: "wp-compare", index: "03", label: "COMPARE" },
 	{ id: "wp-founder", index: "04", label: "FOUNDER" },
-	{ id: "wp-payoff", index: "05", label: "THE PAYOFF" },
+	{ id: "wp-payoff", index: "05", label: "SELF HOSTED" },
 	{ id: "wp-questions", index: "06", label: "QUESTIONS" },
 	{ id: "wp-terms", index: "07", label: "UNDER THE HOOD" },
 	{ id: "wp-get-in", index: "08", label: "GET IN" },

@@ -9,45 +9,21 @@
 	margin-top: 36px;
 	text-align: left;
 }
-.wsi-bezel-top,
-.wsi-bezel-bottom {
-	background: var(--panel);
-	border: 1px solid var(--seam);
-	display: flex;
-	justify-content: space-between;
-	padding: 10px 24px;
-}
-/* #105 (#106 folded in): the top bezel is the one strip on this section that
-   does not clip, so its third etch used to reach the document and a 360px
-   phone scrolled sideways by 6px. Three etches on one nowrap line need 316px
-   and get 316px at 360. Wrapping them takes the document floor from 366px to
-   360px, which is the most common Android width. */
-.wsi-bezel-top {
-	border-radius: 14px 14px 0 0;
-	border-bottom: none;
-	flex-wrap: wrap;
-	justify-content: flex-start;
-	gap: 2px 14px;
-}
-.wsi-bezel-bottom {
-	border-radius: 0 0 14px 14px;
-	border-top: none;
-	justify-content: center;
-	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-}
-.wsi-microprint {
-	font-size: 9px;
-	opacity: 0.8;
-}
 /* #85: the pause keycap and the per-cap progress fill are gone with the
-   auto-rotate they controlled. The top bezel keeps its three etches. */
+   auto-rotate they controlled. The top and bottom bezel bars are gone too:
+   the app frame stands alone and takes over their corner radius and the
+   drop shadow that lifted the console off the page. */
 .wsi-app {
 	background: var(--surface);
 	border: 1px solid var(--seam);
+	border-radius: 14px;
+	overflow: hidden;
 	height: 560px;
 	display: grid;
 	grid-template-columns: 250px 1fr;
-	box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.6);
+	box-shadow:
+		inset 0 4px 18px rgba(0, 0, 0, 0.6),
+		0 24px 60px rgba(0, 0, 0, 0.55);
 }
 .wsi-menu {
 	border-right: 1px solid var(--seam);
