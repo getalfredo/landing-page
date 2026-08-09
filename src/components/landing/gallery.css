@@ -55,14 +55,16 @@
 }
 
 /* ----------------------- overlay shell ------------------------- */
+/* The wall owns the whole viewport: no floating panel, no visible scrim.
+   The scrim element stays in the DOM (it is the close-on-click target and
+   the takeover's backdrop while the wall paints), just fully covered. */
 .gxp-overlay {
 	position: fixed;
 	inset: 0;
 	z-index: 120;
 	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: 28px;
+	align-items: stretch;
+	justify-content: stretch;
 }
 .gxp-scrim {
 	position: absolute;
@@ -74,16 +76,13 @@
 }
 .gxp-wall {
 	position: relative;
-	width: min(1180px, 100%);
-	max-height: calc(100vh - 56px);
+	width: 100%;
+	height: 100dvh;
 	display: flex;
 	flex-direction: column;
 	gap: 14px;
 	padding: 18px 22px 22px;
 	background: linear-gradient(180deg, var(--panel), var(--panel-2));
-	border: 1px solid var(--seam);
-	border-radius: 14px;
-	box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
 }
 .gxp-reel-head {
 	display: flex;
@@ -142,6 +141,7 @@
 /* --------------------------- stage ----------------------------- */
 .gxp-reel-stage {
 	display: flex;
+	flex: 1;
 	align-items: center;
 	gap: 16px;
 	min-height: 0;
