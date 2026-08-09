@@ -1,81 +1,79 @@
-// "Under the hood" (#84, formerly the glossary of wayfinder #49): the three
-// coined terms — HQ / Porter / Tray — as variant D "Vocabulary tree", now with
-// the real architecture next to them, so the words and the tech explain each
-// other.
+// "Under the hood" (#108, formerly the vocabulary tree of #84/#49): the
+// section is a printed `alfredo status` — the "you can read it" claim made
+// literal. Ten prototype takes were compared on the live page (branch
+// claude/wayfinder-108-s07-prototype); take H won: a static output on a
+// character grid, real names leading, coined terms as an amber type column,
+// and the PROJECTS in the tree — they run on the servers too and the old
+// tree omitted them.
 //
-// #84 breaks two locks that used to hold here. The section is no longer
-// collapsed behind an opt-in pill (#49): a reader who never clicks never
-// learns how Alfredo works, and how it works is the self-hoster's actual
-// question. And the copy is no longer frozen by #34: each term now also states
-// its technical counterpart. The #34 ripple rule still holds for Porter and
-// Tray — they appear only inside this section. HQ is the page-wide brand
-// noun (#17) and appears above freely.
+// What #108 removed from #84's form: the tap-to-read interaction and its
+// aria-live readout box (definitions now sit in a plain legend), the lead
+// bullets (install + first-run hardening moved to the FAQ), the green glow
+// on names, and the per-node type words that repeated TRAY five times.
+//
+// The #34 ripple rule still holds: Porter and Tray appear only inside this
+// section. HQ is the page-wide brand noun (#17). PROJECT is plain English,
+// not a coined term, but the reader meets it in the output so the legend
+// gives it a line.
+//
+// Alignment is a true character grid: mono font + white-space: pre, columns
+// made with padEnd. Every real name starts at one column, every tray
+// category at another. Names in the output are invented placeholders until
+// the copy pass (#108 follow-up).
 //
 // Slot is unchanged: last before "Get in" (the final CTA). This is waypoint
-// `07 UNDER THE HOOD`, with the final CTA at `08 GET IN` (minimap + final-cta
-// match).
-//
-// #96 trimmed the prose. This was the only section on the page carrying a wall
-// of it (156 words, the largest single block on a phone), and it said the same
-// thing twice: the lead paragraph named Docker Compose stacks and a third
-// bullet named them again. The two lead paragraphs are now one, and the "one
-// HQ, one porter, trays" list is gone from the copy because the tree under it
-// draws exactly that.
-import { useState } from "react";
+// `07 UNDER THE HOOD`, with the final CTA at `08 GET IN` (minimap +
+// final-cta match).
 import { Waypoint } from "#/components/landing/waypoint";
 import "#/components/landing/glossary.css";
 
-type Term = {
-	key: string; // node face + readout etch
-	lede: string; // opening sentence (the "what")
-	body: string; // the rest of the one-liner (the "how")
-	tech: string; // the same thing named in implementation terms (#84)
+type Row = {
+	glyph: string; // box-drawing lead-in (dim)
+	term: string; // type word (amber)
+	name: string; // real name (display green)
+	cat?: string; // tray rows only: the category column (dim)
 };
 
-// Order descends familiar -> internal (the reader earns each word).
-const TERMS: Term[] = [
+const NAME_COL = 17; // glyph + term pad out to here
+const CAT_COL = 20; // name pads out to here on tray rows
+
+const ROWS: Row[] = [
+	{ glyph: "", term: "HQ", name: "hq.yourdomain.dev" },
+	{ glyph: "├─ ", term: "PORTER", name: "server 01" },
+	{ glyph: "│  ├─ ", term: "PROJECT", name: "taskflow.app" },
+	{ glyph: "│  ├─ ", term: "PROJECT", name: "blog.alper.dev" },
+	{ glyph: "│  ├─ ", term: "TRAY", name: "umami", cat: "analytics" },
+	{ glyph: "│  ├─ ", term: "TRAY", name: "convex", cat: "database" },
+	{ glyph: "│  └─ ", term: "TRAY", name: "postmark", cat: "email" },
+	{ glyph: "└─ ", term: "PORTER", name: "server 02" },
+	{ glyph: "   ├─ ", term: "PROJECT", name: "shoplist.dev" },
+	{ glyph: "   ├─ ", term: "TRAY", name: "creem", cat: "payments" },
+	{ glyph: "   └─ ", term: "TRAY", name: "uptime kuma", cat: "uptime" },
+];
+
+const LEGEND = [
 	{
 		key: "HQ",
-		lede: "Your headquarters.",
-		body: "The one dashboard every project reports to: traffic, email, payments, errors, uptime.",
-		tech: "In the code it is the binary plus the dashboard it serves.",
+		def: "The one dashboard every project reports to.",
 	},
 	{
 		key: "PORTER",
-		lede: "Alfredo's worker on each of your servers.",
-		body: "Each server runs one porter. It deploys your projects, sets out trays, and reports back to the HQ.",
-		tech: "In the code it is the same binary, running once on every server you add.",
+		def: "One per server. It deploys projects, sets out trays, and reports to the HQ.",
+	},
+	{
+		key: "PROJECT",
+		def: "Your app. Alfredo deploys it and wires it to the trays it needs.",
 	},
 	{
 		key: "TRAY",
-		lede: "One integration, ready to use: analytics, email, payments, auth.",
-		body: "Alfredo sets each tray out once. Every project that needs it is served from the same tray.",
-		tech: "In the code it is a service in your Docker Compose setup.",
+		def: "One integration, set up once, shared by every project.",
 	},
 ];
 
-// Real shape, not a tidy three: HQ over TWO porters (one per server) with
-// FIVE trays fanned across them (3 on server 01, 2 on server 02) — the
-// multi-server fact made literal. Every node maps to its coined term:
-// HQ -> HQ, either porter -> Porter, any tray -> Tray.
-type NodeRef = { key: string; term: number };
-
-const HQ_NODE: NodeRef = { key: "hq", term: 0 };
-const PORTERS: { key: string; sub: string; trays: string[] }[] = [
-	{ key: "p1", sub: "SERVER 01", trays: ["ANALYTICS", "DATABASE", "EMAIL"] },
-	{ key: "p2", sub: "SERVER 02", trays: ["PAYMENTS", "UPTIME"] },
-];
-
 export function Glossary() {
-	const [active, setActive] = useState<NodeRef>(HQ_NODE);
-	const term = TERMS[active.term];
-
-	const nodeCls = (key: string, base: string) =>
-		`${base}${active.key === key ? ` ${base}-active` : ""}`;
-
 	return (
 		<section
-			className="lp-section lp-band glp-tree-sec"
+			className="lp-section lp-band"
 			id="wp-terms"
 			aria-label="Under the hood"
 		>
@@ -83,80 +81,37 @@ export function Glossary() {
 
 			<h2 className="lp-h2">Under the hood.</h2>
 			<p className="lp-body">
-				Alfredo is one program on one server. You point it at a plain Ubuntu
-				24.04 VPS, and it runs each project as a Docker Compose stack you can
-				read. Alfredo uses three words for the pieces of that setup, and the
-				tree below is the real shape.
-			</p>
-			<ul className="lp-body-list">
-				<li>
-					It ships as a single binary compiled with Bun. Installing it is one
-					curl command that pulls the release from GitHub.
-				</li>
-				<li>
-					Before anything else happens, alfredo first-run hardens the server. It
-					installs your SSH keys, turns off root login, enables the firewall,
-					sets up fail2ban, and switches on automatic security updates.
-				</li>
-			</ul>
-			<p className="lp-etch glp-tree-hint" aria-hidden="true">
-				TAP A NODE TO READ IT
+				Alfredo is one program, and it can print the whole system: your
+				servers, your projects, and the trays they share.
 			</p>
 
-			<div className="glp-tree">
-				{/* HQ */}
-				<button
-					type="button"
-					className={nodeCls("hq", "glp-tnode glp-tnode-hq")}
-					onClick={() => setActive(HQ_NODE)}
-				>
-					<span className="glp-tnode-dash" aria-hidden="true" />
-					<span className="glp-tnode-face">HQ</span>
-				</button>
-				<div className="glp-trunk" aria-hidden="true" />
-
-				{/* two porters, each fanning to its trays */}
-				<div className="glp-porter-row">
-					{PORTERS.map((p) => (
-						<div className="glp-porter-col" key={p.key}>
-							<button
-								type="button"
-								className={nodeCls(p.key, "glp-tnode glp-tnode-porter")}
-								onClick={() => setActive({ key: p.key, term: 1 })}
-							>
-								<span className="glp-tnode-dash" aria-hidden="true" />
-								<span className="glp-tnode-face">PORTER</span>
-								<span className="lp-etch glp-tnode-sub">{p.sub}</span>
-							</button>
-							<div className="glp-tray-row">
-								{p.trays.map((label) => {
-									const key = `t:${label}`;
-									return (
-										<div className="glp-tray-col" key={label}>
-											<button
-												type="button"
-												className={nodeCls(key, "glp-tnode glp-tnode-tray")}
-												onClick={() => setActive({ key, term: 2 })}
-											>
-												<span className="glp-tnode-face">TRAY</span>
-												<span className="lp-etch glp-tnode-sub">{label}</span>
-											</button>
-										</div>
-									);
-								})}
-							</div>
-						</div>
-					))}
-				</div>
+			<div className="glp-out">
+				<div className="glp-cmd">$ alfredo status</div>
+				{ROWS.map((r) => (
+					<div className="glp-line" key={r.name}>
+						<span className="glp-glyph" aria-hidden="true">
+							{r.glyph}
+						</span>
+						<span className="glp-word">{r.term}</span>
+						<span>
+							{" ".repeat(Math.max(1, NAME_COL - r.glyph.length - r.term.length))}
+						</span>
+						<span className="glp-name">
+							{r.cat ? r.name.padEnd(CAT_COL) : r.name}
+						</span>
+						{r.cat && <span className="glp-cat">{r.cat}</span>}
+					</div>
+				))}
 			</div>
 
-			<div className="glp-readout" aria-live="polite">
-				<span className="lp-etch glp-readout-etch">{term.key}</span>
-				<p className="glp-readout-def">
-					<span className="glp-readout-lede">{term.lede}</span> {term.body}{" "}
-					{term.tech}
-				</p>
-			</div>
+			<dl className="glp-legend">
+				{LEGEND.map((t) => (
+					<div className="glp-legend-row" key={t.key}>
+						<dt className="glp-legend-term">{t.key}</dt>
+						<dd className="glp-legend-def">{t.def}</dd>
+					</div>
+				))}
+			</dl>
 		</section>
 	);
 }

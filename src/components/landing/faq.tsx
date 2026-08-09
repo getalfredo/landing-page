@@ -35,6 +35,18 @@ const QA: { q: string; a: React.ReactNode }[] = [
 		),
 	},
 	{
+		// #108: these facts moved here from "Under the hood" when that section
+		// became the status output — they are install answers, not vocabulary.
+		q: "How do I install it?",
+		a: (
+			<>
+				Alfredo ships as a single binary. One curl command pulls it from GitHub,
+				and on first run it hardens your server: SSH keys, no root login,
+				firewall, fail2ban and automatic security updates.
+			</>
+		),
+	},
+	{
 		q: "Where does it run?",
 		a: (
 			<>
