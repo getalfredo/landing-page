@@ -27,7 +27,9 @@ describe("the waitlist fill grid", () => {
 		serve({ waitlistCount: 33 });
 		render(<WaitlistCells />);
 
-		await screen.findByLabelText("Waitlist fill meter, 33 of 100 spots taken");
+		await screen.findByLabelText("33 of 100 spots claimed");
+		// The same reading rides the hover tooltip.
+		expect(screen.getByTitle("33 of 100 spots claimed")).toBeTruthy();
 		expect(document.querySelectorAll(".lp-cell")).toHaveLength(100);
 		expect(litCells()).toBe(33);
 	});
@@ -36,7 +38,7 @@ describe("the waitlist fill grid", () => {
 		serve({ waitlistCount: 250 });
 		render(<WaitlistCells />);
 
-		await screen.findByLabelText("Waitlist fill meter, 100 of 100 spots taken");
+		await screen.findByLabelText("100 of 100 spots claimed");
 		expect(litCells()).toBe(100);
 	});
 
@@ -48,9 +50,7 @@ describe("the waitlist fill grid", () => {
 		render(<WaitlistCells />);
 		await Promise.resolve();
 
-		expect(
-			screen.getByLabelText("Waitlist fill meter, no reading"),
-		).toBeTruthy();
+		expect(screen.getByLabelText("No reading")).toBeTruthy();
 		expect(litCells()).toBe(0);
 	});
 });

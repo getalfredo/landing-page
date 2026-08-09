@@ -14,16 +14,12 @@ const CAPACITY = 100;
 export function WaitlistCells() {
 	const count = useWaitlistCount();
 	const lit = count === null ? 0 : Math.min(Math.max(count, 0), CAPACITY);
+	// One string serves the hover tooltip and the screen reader, so the two
+	// never drift apart.
+	const reading =
+		count === null ? "No reading" : `${lit} of ${CAPACITY} spots claimed`;
 	return (
-		<div
-			className="lp-cells"
-			role="img"
-			aria-label={
-				count === null
-					? "Waitlist fill meter, no reading"
-					: `Waitlist fill meter, ${lit} of ${CAPACITY} spots taken`
-			}
-		>
+		<div className="lp-cells" role="img" title={reading} aria-label={reading}>
 			{Array.from({ length: CAPACITY }, (_, i) => (
 				<span
 					// biome-ignore lint/suspicious/noArrayIndexKey: the cells are a fixed positional grid
