@@ -81,8 +81,9 @@ export function Glossary() {
 
 			<h2 className="lp-h2">Under the hood.</h2>
 			<p className="lp-body">
-				Alfredo is one program, and it can print the whole system: your
-				servers, your projects, and the trays they share.
+				Alfredo runs on your server and manages your projects and 
+				the integrations they require. Docker containers run the apps,
+				and make sure they talk to each other.
 			</p>
 
 			<div className="glp-out">
