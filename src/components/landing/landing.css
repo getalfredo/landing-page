@@ -1084,6 +1084,27 @@
 	background: none;
 	cursor: pointer;
 }
+/* A node's click target spans its whole label row, not just the 31px dot
+   box: the rail's scrub strip above stops at 84px so it cannot shadow the
+   content column, which left the back half of the widest label ("UNDER THE
+   HOOD", ending 175px in) dead. The width is gated like the strip's: the
+   content column's leftmost edge is 124px in at 1280px viewports, so the
+   target ends at 118px there, and only from 1440px up (content at 204px)
+   does it cover the full label run. Node handlers already stop propagation,
+   so a label click jumps to its section instead of scrubbing. */
+.lp-mm-node::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 104px;
+}
+@media (min-width: 1440px) {
+	.lp-mm-node::after {
+		width: 164px;
+	}
+}
 .lp-mm-dot {
 	width: 9px;
 	height: 9px;
