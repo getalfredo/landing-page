@@ -6,18 +6,22 @@
 // <main> as an overlay.
 //
 // The entry list is the page's real set-pieces after rebuild wave 2: the HQ
-// demo and intent switchboard mount live, both wiring loops and the OG
-// postcard play from their built assets. Captions are plain-English per the
-// #14 voice; #93 rewrote two of them, which had drifted into the cadence the
-// voice rule bans (an antithesis snap on the lanes, a rule-of-three ending in
-// "one glass" on the switchboard).
+// demo and intent switchboard mount live, both wiring loops play from their
+// built assets. Captions are plain-English per the #14 voice; #93 rewrote
+// two of them, which had drifted into the cadence the voice rule bans (an
+// antithesis snap on the lanes, a rule-of-three ending in "one glass" on
+// the switchboard).
+//
+// Wall trim: the OG postcard entry is gone (with it the STILL kind), the
+// wall is a fixed 2x2 grid, and the monitors carry no LIVE/LOOP badge —
+// the kind only decides how an entry mounts.
 import { type ComponentType, useCallback, useEffect, useState } from "react";
 import { HeroDemo } from "#/components/landing/hero-demo";
 import { Showcase } from "#/components/landing/showcase";
 import { usePrefersReducedMotion } from "#/components/landing/use-prefers-reduced-motion";
 import "#/components/landing/gallery.css";
 
-type EntryKind = "LIVE" | "LOOP" | "STILL";
+type EntryKind = "LIVE" | "LOOP";
 
 type GalleryEntry = {
 	id: string;
@@ -74,18 +78,9 @@ const ENTRIES: GalleryEntry[] = [
 		caption: "Four views of every project you run.",
 		Live: Showcase,
 	},
-	{
-		id: "og",
-		index: "05",
-		label: "THE POSTCARD",
-		short: "POSTCARD",
-		kind: "STILL",
-		caption: "The frame your link shows before anyone clicks.",
-		src: "/generated/og.png",
-	},
 ];
 
-/** Renders a LOOP or STILL entry's media; LIVE entries are the caller's job. */
+/** Renders a LOOP entry's media; LIVE entries are the caller's job. */
 function EntryMedia({
 	entry,
 	playing,
@@ -94,8 +89,6 @@ function EntryMedia({
 	playing: boolean;
 }) {
 	const reduced = usePrefersReducedMotion();
-	if (entry.kind === "STILL")
-		return <img className="gxp-media" src={entry.src} alt={entry.label} />;
 	if (reduced || !playing)
 		return (
 			<img
@@ -114,20 +107,6 @@ function EntryMedia({
 			loop
 			playsInline
 		/>
-	);
-}
-
-function KindTag({ kind }: { kind: EntryKind }) {
-	return (
-		<span className={`lp-etch gxp-kind gxp-kind-${kind.toLowerCase()}`}>
-			{kind === "LIVE" ? (
-				<>
-					<span className="gxp-kind-led" aria-hidden="true" /> LIVE
-				</>
-			) : (
-				kind
-			)}
-		</span>
 	);
 }
 
@@ -277,7 +256,6 @@ export function Gallery() {
 									<span className="lp-etch gxp-monitor-label">
 										{e.index} · {e.short}
 									</span>
-									<KindTag kind={e.kind} />
 								</span>
 								<span className="gxp-monitor-body">
 									{e.kind === "LIVE" ? (

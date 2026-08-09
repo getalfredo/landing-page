@@ -102,30 +102,6 @@
 	gap: 14px;
 }
 
-/* ------------------------- kind tags --------------------------- */
-.gxp-kind {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	font-size: 9px;
-	padding: 3px 8px;
-	border: 1px solid var(--seam);
-	border-radius: 999px;
-	color: var(--paper-soft);
-}
-.gxp-kind-live {
-	color: var(--green-text);
-	border-color: rgba(var(--green-rgb), 0.35);
-}
-.gxp-kind-led {
-	display: inline-block;
-	width: 4px;
-	height: 4px;
-	border-radius: 50%;
-	background: var(--led);
-	box-shadow: 0 0 5px var(--led-glow);
-}
-
 /* ------------------------ keys / arrows ------------------------ */
 .gxp-key {
 	display: inline-flex;
@@ -213,12 +189,18 @@
 }
 
 /* --------------------- the monitor wall ------------------------ */
+/* Four monitors, a fixed 2x2 — one column only where two cannot fit. */
 .gxp-wall-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 16px;
 	overflow-y: auto;
 	padding: 2px;
+}
+@media (max-width: 720px) {
+	.gxp-wall-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
 .gxp-monitor {
 	display: flex;
